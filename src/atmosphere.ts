@@ -104,3 +104,16 @@ export function seaLevelFor(fix: ElevationFix, nowHpa: number): number | null {
   const p0 = seaLevelPressure(nowHpa, fix.meters);
   return Number.isFinite(p0) ? p0 : null;
 }
+
+/** A round step of pressure in each unit, for saying how much climb it reads as. */
+export const CLIMB_STEP: Record<string, number> = { hPa: 1, mbar: 1, inHg: 0.1, mmHg: 1, kPa: 0.1, psi: 0.1 };
+
+/**
+ * How many meters of climb one round step of pressure reads as near sea
+ * level (1 hPa is about 8.4 m; 0.1 inHg about 29 m). Returns the step in hPa
+ * and the meters, for the altimeter's note.
+ */
+export function climbPerStep(hpaPerUnit: number, unit: string): { stepHpa: number; meters: number } {
+  const stepHpa = (CLIMB_STEP[unit] ?? 1) * hpaPerUnit;
+  return { stepHpa, meters: climbBetween(STANDARD_SEA_LEVEL_HPA, STANDARD_SEA_LEVEL_HPA - stepHpa) };
+}

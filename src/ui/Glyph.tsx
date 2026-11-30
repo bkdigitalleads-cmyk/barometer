@@ -32,7 +32,8 @@ export type GlyphName =
   | 'trash'
   | 'sensor'
   | 'calendar'
-  | 'dial';
+  | 'dial'
+  | 'height';
 
 const PATHS: Record<GlyphName, string[]> = {
   gauge: ['M4.2 16.5a8.5 8.5 0 1 1 15.6 0', 'M12 13.5l3.6-4.6', 'M7.5 19.5h9'],
@@ -61,6 +62,8 @@ const PATHS: Record<GlyphName, string[]> = {
   sensor: ['M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z', 'M6.3 6.3a8 8 0 0 0 0 11.4', 'M17.7 6.3a8 8 0 0 1 0 11.4'],
   calendar: ['M4.5 6h15v14h-15z', 'M4.5 10h15', 'M8.5 3.5v4', 'M15.5 3.5v4'],
   dial: ['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z', 'M12 12l-3-4.5', 'M12 5.5v1.5', 'M18.5 12H17', 'M7 12H5.5'],
+  // A height to type: a measuring arrow between two ground lines, with marks along it.
+  height: ['M4 3.5h9', 'M4 20.5h9', 'M8.5 6v12', 'M6 8.5l2.5-2.5 2.5 2.5', 'M6 15.5l2.5 2.5 2.5-2.5', 'M16.5 6.5h3.5', 'M16.5 10h2.5', 'M16.5 13.5h3.5', 'M16.5 17h2.5', 'M16.5 4.5v15']
 };
 
 export default function Glyph({ name, size = 24, color, weight = 2 }: { name: GlyphName; size?: number; color: string; weight?: number }) {

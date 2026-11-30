@@ -54,8 +54,12 @@ export function cleanReadings(list: Reading[]): Reading[] {
 
 /** The trend compares now with a reading about this long ago. */
 export const TREND_SPAN_MS = 3 * HOUR;
-/** The reading compared against may be up to this much older than three hours... */
-export const TREND_OLDEST_MS = 3.5 * HOUR;
+/**
+ * The reading compared against may be up to six hours old... (build 2: it
+ * was 3.5 hours, so a phone back from four hours in the background, with
+ * its background readings early on, showed no trend at all).
+ */
+export const TREND_OLDEST_MS = 6 * HOUR;
 /** ...and must be at least this old, or there is no trend yet. */
 export const TREND_NEWEST_MS = 1 * HOUR;
 /**
@@ -73,9 +77,10 @@ export type Trend =
 
 /**
  * The trend at `at` (usually the live reading): the change from the
- * stored reading closest to three hours before, looking between 3.5 and
- * 1 hour back. None when there is no such reading (the app was closed
- * then, or it is new).
+ * stored reading closest to three hours before, anywhere from 1 to 6
+ * hours back, with the real span said ("in 4 hours"). It needs one stored
+ * reading in that window, not an unbroken hour of them. None only when
+ * there is no such reading (the app is new, or nothing was stored then).
  */
 export function trendAt(readings: Reading[], at: { t: number; hpa: number }): Trend {
   const target = at.t - TREND_SPAN_MS;
@@ -110,7 +115,7 @@ export function spanWords(ms: number): string {
 
 /** "Falling, 3.1 hPa in 3 hours". With no trend yet, says when there will be one. */
 export function trendText(trend: Trend, unit: PressureUnit, locale = 'en-US'): string {
-  if (trend.kind === 'none') return 'Trend shows after an hour of readings';
+  if (trend.kind === 'none') return 'Trend shows once a stored reading is an hour old';
   return `${DIRECTION_WORD[trend.direction]}, ${formatChange(trend.changeHpa, unit, locale)} ${unit} in ${spanWords(trend.spanMs)}`;
 }
 

@@ -99,7 +99,7 @@ export default function Settings({ onAlert, onExport, onReplayOnboarding }: { on
         <Caps theme={theme}>Sea level pressure</Caps>
         <Plate theme={theme}>
           <Row theme={theme} first glyph="altimeter" label="Elevation in use" sub={elevationLine} />
-          <Row theme={theme} glyph="calendar" label={p.typed ? 'Change my typed elevation' : 'Type my elevation'} sub={isPro ? 'For sea level pressure without location' : 'Pro. For sea level pressure without location'} onPress={openTyping} right={!isPro ? <Glyph name="lock" size={18} color={theme.inkSoft} /> : undefined} />
+          <Row theme={theme} glyph="height" label={p.typed ? 'Change my typed elevation' : 'Type my elevation'} sub={isPro ? 'For sea level pressure without location' : 'Pro. For sea level pressure without location'} onPress={openTyping} right={!isPro ? <Glyph name="lock" size={18} color={theme.inkSoft} /> : undefined} />
           {p.typed ? <Row theme={theme} label="Clear my typed elevation" onPress={() => data.setTyped(null)} right={<View />} /> : null}
         </Plate>
       </View>

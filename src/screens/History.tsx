@@ -9,7 +9,7 @@ import { DIRECTION_WORD, directionOf } from '../readings';
 import type { Note } from '../notes';
 import { formatChange, formatPressure, type PressureUnit } from '../units';
 import { formatMoment } from '../format';
-import Chart from '../ui/Chart';
+import Chart, { GapSwatch } from '../ui/Chart';
 import Glyph from '../ui/Glyph';
 import { Caps, Knob, Outline, Plate, Segments, Small, Tap } from '../ui/Kit';
 
@@ -86,7 +86,7 @@ export default function History({ onNote, onExport, onAlert }: { onNote: () => v
         />
         {hasGaps(d) ? (
           <View style={styles.legend}>
-            <View style={[styles.swatch, { backgroundColor: theme.gap, borderColor: theme.rule }]} />
+            <GapSwatch theme={theme} />
             <Small theme={theme} style={{ flex: 1 }}>
               {d.points.length ? GAP_TEXT : 'No readings in this range yet. They are stored while the app is open and when iOS lets it check in the background.'}
             </Small>
@@ -156,7 +156,6 @@ const styles = StyleSheet.create({
   chartPlate: { paddingTop: space.m, paddingBottom: space.s },
   sumRow: { flexDirection: 'row', gap: space.s, paddingHorizontal: space.l, paddingBottom: space.s },
   legend: { flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.l, paddingTop: space.xs },
-  swatch: { width: 14, height: 14, borderRadius: 3, borderWidth: 1 },
   empty: { padding: space.l, gap: space.s },
   addLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32, paddingHorizontal: space.xs },
   note: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64, paddingHorizontal: space.l, paddingVertical: space.s },

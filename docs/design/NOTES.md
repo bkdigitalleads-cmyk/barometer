@@ -5,11 +5,11 @@
 The person opening this app wants one number they can trust and a sense of where it is going: someone whose head or knee knows the weather is turning, an angler deciding whether to go out, a hiker on a ridge with no signal. The model is a good brass-and-enamel barometer screwed to a boat's bulkhead or a hallway wall: a pale face in a dark bezel, fine graduations, large engraved figures, one colored hand, and a second "set hand" left on an earlier reading so the change shows at a glance.
 
 - The wall (background) is fog, #ECEEEA. Plates (cards, sheets, the dial face) are enamel, #FBFBF8, with a 1 px edge and 18-point corners. Ink is #101418. The bezel is graphite, #1F272C.
-- One accent, sea-glass teal (#0B6E66, white lettering at about 6:1), and it means "the reading or the thing to do": the dial's hand, the chart line and its wash, and the one main button on a screen. Picked options are solid ink, never teal. Nothing else is colored; there is no red, no warning color, no weather icon.
+- One accent, sea-glass teal (#0B6E66, white lettering at about 6:1), and it means "the reading or the thing to do": the dial's hand, the chart line, and the one main button on a screen. Picked options are solid ink, never teal. Nothing else is colored; there is no red, no warning color, no weather icon.
 - Type: Archivo, a grotesque with engineered, slightly wide figures that read like instrument numerals. store/tabular-fonts.py points its digits at the font's own tabular figures ("Archivo Tab"), so a live reading never jitters sideways as it changes. Numbers, titles and labels are Archivo Tab; sentences are the system font, which follows Dynamic Type.
 - The dial (src/ui/Dial.tsx) is a 270 degree scale in the person's unit with a wall barometer's span (950 to 1050 hPa, 28 to 31 inHg, and so on, src/dial.ts), a teal hand with a counterweight, and a thin set hand on the reading three hours ago. Up a mountain the scale slides whole graduations so the hand stays on the face. The face carries only numbers, the unit and SENSOR or SEA LEVEL: no Rain, Change or Fair, because the app does not forecast.
 - Three dial styles: Classic (free: enamel face, fine scale), Marine (dark face, bold scale) and Plain (the ring and the hand). The rest of the app does not change with them.
-- The chart (src/ui/Chart.tsx) draws a line only between readings close in time; a stretch with no readings is a pale band with no line through it, and a lone background reading is a dot. Notes stand on it as numbered ink marks. The same rule draws the PDF.
+- The chart (src/ui/Chart.tsx) draws a line only between readings close in time; a stretch with no readings is dimmed and crossed by fine 45 degree hatch lines with no line through it, the stretches with readings stay plain (the line only, no fill under it), and a lone background reading is a dot. The legend's sample is the same dim fill and hatch as a short bar with no outline, so it cannot be read as a checkbox (build 2, from Brian's test: the earlier wash under the line made the plotted parts look like the dark band). Notes stand on it as numbered ink marks. The same rule draws the PDF.
 - Controls are pills (buttons, segment tracks, chips), like the knobs on an instrument panel; plates are softly rounded. Every control is at least 48 points; the main button is 56.
 - Dark follows the system: a night watch. The wall goes to #0A0F12, plates to graphite #141B1F, the teal lifts to #5FD4C4 with dark lettering. The PDF preview stays white, because that is what prints.
 - Motion is quiet: sheets fade; touch feedback on picks, saves and the altimeter reset.
@@ -34,6 +34,10 @@ Nothing here is Cash Counter's: no steel tray, no deposit-slip blue, no signal a
 12. `12` to `15`: onboarding: the three value screens and notifications; `16-trial`: the trial screen
 13. `17-no-sensor`: the plain screen for a phone without a pressure sensor
 14. `18-gauge-free-inhg` and `19-gauge-marine`: the gauge in inHg on the free plan, and the Marine dial in mmHg
+
+## Build 2 renders (Nov 30, 2026)
+
+`build2/` holds the screens build 2 changed, at 6.3 inch (402x874 points at 3x, Brian's iPhone), light and dark, from the same web copy: the 24 hour and 7 day charts with hatched gaps and plain plotted stretches (`03`, `04`, `06`), Settings with the height glyph on Type my elevation (`11`), the gauge after four hours in the background with two background readings early on, now showing "Falling, 0.05 inHg in 3 hours" (`20`), and the Altimeter tab in feet and inHg from location and estimated (`21`, `22`). `after/` was rendered again at 393x852 with the same fixes and the real prices on the paywalls ($2.99 a week with 3 days free, $9.99 a year, $19.99 once).
 
 ## Icon
 

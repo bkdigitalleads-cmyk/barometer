@@ -17,14 +17,24 @@ my,altitude,air,atmospheric,tracker,free,gauge,mbar,inhg,weather,fishing,headach
 
 Rule: no word from the name or the subtitle (barometer, barometric, pressure, altimeter, elevation, hpa), no repeats, no brand names. With the name and subtitle Apple can form: barometer, altimeter, altimeter free, elevation, my elevation, barometric pressure, air pressure, pressure tracker, pressure gauge, hpa, atmospheric pressure, barometer for fishing, headache tracker, migraine weather, pressure log.
 
-## Spanish (Mexico) listing (indexed for US search)
-Name (27/30): Altimeter: My Elevation Now
-Subtitle (27/30): Air Pressure Tracker, Gauge
-Keywords (98/100): barometer,barometric,altitude,atmospheric,mbar,weather,fishing,hiking,headache,migraine,joint,pain
+## Extra listings indexed for US search
+Apple also reads these nine localizations for searches in the US store. Each holds its own English name, subtitle and keyword field, and the English description and promotional text (the app's own text is in English); phrases form only inside one listing. As entered in App Store Connect (Nov 29, 2026; the Vietnamese subtitle changed Nov 30, see below). English (U.S.), above, is unchanged.
 
-As briefed the keyword list was 107 bytes, over the 100 limit. `hpa` and `inhg` were dropped because both are already indexed from the English listing (the subtitle and the keywords). Several more words repeat the English keywords (altitude, atmospheric, mbar, weather, fishing, headache, migraine); swapping them for new words would widen the reach. Kept as briefed apart from the two (Brian's decision, Nov 27, 2026).
+| Listing | Name | Subtitle | Keywords |
+|---|---|---|---|
+| Spanish (Mexico) | Altimeter: My Elevation Now (27/30) | Altitude Meter & Barometer (26/30) | free,height,sea,level,above,feet,meters,hiking,trail,mountain,ski,climb,offline,pressure,hpa,mmhg (97/100) |
+| Arabic | Altimeter & Barometer Offline (29/30) | Elevation, Altitude, Pressure (29/30) | my,free,barometric,air,hpa,mbar,inhg,mmhg,hiking,ski,mountain,trail,sea,level,feet,meters,gauge (95/100) |
+| French | Elevation: My Altitude Meter (28/30) | Altimeter, Height, Sea Level (28/30) | free,barometer,barometric,pressure,hpa,hiking,mountain,ski,climb,trail,offline,feet,meters,current (98/100) |
+| Korean | Barometer & Altimeter: hPa (26/30) | Barometric Pressure, Elevation (30/30) | my,altitude,free,air,mbar,inhg,mmhg,psi,kpa,weather,gauge,sensor,offline,hiking,fishing,boat,dial (97/100) |
+| Portuguese (Brazil) | My Elevation: Altimeter App (27/30) | Altitude Above Sea Level, Feet (30/30) | free,barometer,pressure,barometric,hpa,meters,height,hiking,ski,mountain,trail,climb,offline,current (100/100) |
+| Russian | Pressure: Barometer hPa, inHg (29/30) | Barometric Trend, Chart, Alert (30/30) | air,atmospheric,altimeter,elevation,altitude,free,mbar,mmhg,weather,change,history,headache,migraine (100/100) |
+| Vietnamese | Altitude: Elevation Altimeter (29/30) | For Hiking, Skiing & Climbing (29/30) | my,free,barometer,pressure,barometric,hpa,sea,level,feet,meters,trail,trek,climb,offline,current (96/100) |
+| Chinese (Simplified) | Barometer: Air Pressure, hPa (28/30) | Altimeter & My Elevation Now (28/30) | free,barometric,altitude,atmospheric,mbar,inhg,mmhg,kpa,psi,gauge,dial,sensor,weather,fishing,sinus (99/100) |
+| Chinese (Traditional) | Elevation & Altimeter Offline (29/30) | Barometer, Pressure Trend, hPa (30/30) | my,altitude,free,barometric,air,atmospheric,sea,level,feet,meters,hiking,ski,alert,headache,joint (97/100) |
 
-Promotional text (es-MX): same as English. Description (es-MX): the English description; the app's own text is in English.
+The names follow the ASOMobile check of Nov 29, 2026, US searches a day: altimeter free 701, elevation 575, barometer 570, barometric pressure 463, altimeter 357, pressure 247, my elevation 200, hpa 135, altitude 104. Fishing barometer, sea level pressure, atmospheric pressure and pressure tracker were near zero, so no name or subtitle leads with them now.
+
+Every name and subtitle is at most 30 characters, every keyword field at most 100 bytes with no spaces, and no keyword repeats a word from its own listing's name or subtitle (`npm test` checks all ten listings). The Vietnamese subtitle was "Hiking, Ski & Mountain Height" until Nov 30, 2026; it could read as if the app tells how tall a mountain is, so Brian changed it to "For Hiking, Skiing & Climbing" (its name and keywords are unchanged). The Spanish (Mexico) listing replaces the 1.0.0 one ("Air Pressure Tracker, Gauge" and the trimmed keywords).
 
 ## Promotional text (156/170)
 See the air pressure where you are, whether it is rising or falling, and your elevation without signal. A chart of the last day, week and month. No account.
@@ -92,7 +102,7 @@ Permissions: Motion & Fitness (the pressure sensor, asked when the first onboard
 - `baro_pro_yearly`: auto-renewing yearly. RevenueCat package `$rc_annual`.
 - `baro_pro_lifetime`: non-consumable, one time. RevenueCat package `$rc_lifetime`.
 - RevenueCat: entitlement `pro` (attach all three products), offering `default` with the three packages.
-- Prices and trial text in the app always come from StoreKit through RevenueCat. Prices are Brian's to set; the design renders use made-up prices ($3.99 a week with 3 days free, $19.99 a year, $29.99 once).
+- Prices (set in App Store Connect): $2.99 a week with a 3 day free trial, $9.99 a year, $19.99 once. Prices and trial text in the app always come from StoreKit through RevenueCat; the design renders and the purchase review screenshot show these prices, with the trial length the design shows.
 
 ## App Review contact and support
 - Support URL: https://bkdigitalleads-cmyk.github.io/barometer/support.html
@@ -114,10 +124,10 @@ Background readings: the app registers a BGAppRefreshTask (com.bwk.barometer.ref
 How to test: open the app; the gauge shows the reading. Settings, Pressure unit, try inHg. Altimeter tab: tap Reset here, walk up a flight of stairs, see the climb; tap Use my location for a starting elevation. History: 3H and 24H show stored readings; 7D opens the paywall. Tap the tag on the gauge, pick Headache, Save note; it appears on the chart. History, bell: turn the alert on (opens the paywall on a free account). History, share icon: Export, Share PDF or Share CSV.
 
 ## Screenshots (6.9 inch at 1320x2868 and 6.3 inch at 1206x2622, six each)
-From the app's own screens (the renders in docs/design/after are the source); a short caption at the top in Archivo Tab on the fog background; no device frames, no weather symbols, no emoji. Sample readings are made up.
-1. "Air Pressure, Right Now": the gauge with the dial, the large reading and the trend (01-gauge)
-2. "Rising or Falling at a Glance": the 24 hour chart with the gaps left empty (03-chart-24h)
-3. "Your Elevation Without Signal": the altimeter with the climb since reset (02-altimeter)
-4. "A Heads-Up on a Big Change": the change alert setting with the example notification (07-alert)
-5. "Notes on the Chart": History with numbered notes and the pressure and trend at each (06-notes)
-6. "PDF and CSV Export": the one-page PDF chart with Share PDF and Print (08-export)
+Made: store/screenshots/69-1.png to 69-6.png (6.9 inch) and 63-1.png to 63-6.png (6.3 inch), PNG, RGB with no alpha, sRGB profile, by `node store/screenshots.js` from the 4x screen renders in store/screens/ (build 2 screens: hatched gaps, units from Settings). A caption at the top in Archivo Tab on the fog background, a short teal rule, the screen under it with rounded corners; no device frames, no weather symbols, no emoji. US units (inHg, feet); sample readings are made up. The purchase review screenshot, the in-app paywall alone, is store/screenshots/paywall-review.png at exactly 1179x2556 (393x852 points at 3x), opened from Settings, with $2.99 a week (3 days free, then $2.99 a week, No payment now), $9.99 a year and $19.99 once.
+1. "Air Pressure, Right Now": the gauge with the dial, the large reading in inHg, the trend and sea level from location (store/screens/1-gauge.png)
+2. "Rising or Falling at a Glance": the 24 hour chart with the gaps hatched and the notes numbered (2-chart.png)
+3. "Your Elevation Without Signal": the altimeter in feet with the climb since reset (3-altimeter.png)
+4. "A Heads-Up on a Big Change": the change alert setting with the example notification (4-alert.png)
+5. "Notes on the Chart": the chart with numbered notes and the list with the pressure and trend at each (5-notes.png)
+6. "PDF and CSV Export": the one-page PDF chart with Share PDF and Print (6-export.png)
