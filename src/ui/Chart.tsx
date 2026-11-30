@@ -2,16 +2,28 @@ import React from 'react';
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { Theme, fonts } from '../theme';
 import type { ChartData, RangeId } from '../chart';
-import { pressureScale, thin, timeTicks } from '../chart';
+import { hatchLines, pressureScale, thin, timeTicks } from '../chart';
 import type { Note } from '../notes';
 import { fromHpa, type PressureUnit } from '../units';
 import { tickLabel } from '../format';
 
+/** The legend's sample of a gap: the same dim fill and hatch as on the chart, as a short bar with no outline, so it does not look like a control. */
+export function GapSwatch({ theme, width = 30, height = 12 }: { theme: Theme; width?: number; height?: number }) {
+  return (
+    <Svg width={width} height={height} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Rect x={0} y={0} width={width} height={height} rx={2} fill={theme.gap} />
+      {hatchLines(0, 0, width, height).map(([x1, y1, x2, y2], j) => (
+        <Line key={j} x1={x1} y1={y1} x2={x2} y2={y2} stroke={theme.hatch} strokeWidth={1} />
+      ))}
+    </Svg>
+  );
+}
+
 /**
  * The pressure chart. The line is drawn only between readings close in
- * time (src/chart.ts); a stretch with no readings is a pale band with no
- * line through it, and a reading on its own is a dot. Notes stand on the
- * chart as numbered marks.
+ * time (src/chart.ts); a stretch with no readings is dimmed and hatched
+ * with no line through it, a stretch with readings is plain, and a reading
+ * on its own is a dot. Notes stand on the chart as numbered marks.
  */
 export default function Chart({
   theme,
@@ -49,9 +61,18 @@ export default function Chart({
 
   return (
     <Svg width={width} height={height} accessibilityLabel={label}>
-      {data.gaps.map((g, i) => (
-        <Rect key={`g${i}`} x={X(g.from)} y={top} width={Math.max(1, X(g.to) - X(g.from))} height={h} fill={theme.gap} />
-      ))}
+      {data.gaps.map((g, i) => {
+        const x = X(g.from);
+        const w = Math.max(1, X(g.to) - x);
+        return (
+          <G key={`g${i}`}>
+            <Rect x={x} y={top} width={w} height={h} fill={theme.gap} />
+            {hatchLines(x, top, w, h).map(([x1, y1, x2, y2], j) => (
+              <Line key={j} x1={x1} y1={y1} x2={x2} y2={y2} stroke={theme.hatch} strokeWidth={1} />
+            ))}
+          </G>
+        );
+      })}
       {scale.ticks.map((t) => (
         <G key={`y${t}`}>
           <Line x1={left} y1={Yv(t)} x2={left + w} y2={Yv(t)} stroke={theme.rule} strokeWidth={1} />
@@ -72,13 +93,8 @@ export default function Chart({
       {runs.map((run, i) => {
         if (run.length === 1) return <Circle key={`r${i}`} cx={X(run[0].t)} cy={Y(run[0].hpa)} r={3} fill={theme.accent} />;
         const d = run.map((p, j) => `${j ? 'L' : 'M'} ${X(p.t).toFixed(1)} ${Y(p.hpa).toFixed(1)}`).join(' ');
-        const area = `${d} L ${X(run[run.length - 1].t).toFixed(1)} ${top + h} L ${X(run[0].t).toFixed(1)} ${top + h} Z`;
-        return (
-          <G key={`r${i}`}>
-            <Path d={area} fill={theme.accentWash} />
-            <Path d={d} stroke={theme.accent} strokeWidth={2.4} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-          </G>
-        );
+        // The plotted stretches stay plain: the line only, no fill under it.
+        return <Path key={`r${i}`} d={d} stroke={theme.accent} strokeWidth={2.4} fill="none" strokeLinejoin="round" strokeLinecap="round" />;
       })}
       {shown.map((n, i) => {
         const x = X(n.t);

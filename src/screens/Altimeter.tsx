@@ -8,6 +8,7 @@ import { elevationInUse } from '../gates';
 import { climbBetween, currentElevation, isElevationInRange, NO_FIX } from '../atmosphere';
 import { formatClimb, formatElevation } from '../units';
 import { formatTime } from '../format';
+import { estimateLine, unitWords, weatherNote } from '../altimeterText';
 import Tape from '../ui/Tape';
 import { Outline, Plate, Row, Small, Title } from '../ui/Kit';
 import { setHaptic } from '../ui/motion';
@@ -66,7 +67,7 @@ export default function Altimeter() {
       ? `From location at ${formatTime(fix.at ?? Date.now(), loc)}${fix.accuracy ? `, within ${formatElevation(fix.accuracy, u, loc)} ${u}` : ''}, then followed by pressure`
       : fix.source === 'typed'
         ? 'From the elevation you typed, then followed by pressure'
-        : 'Estimated from pressure alone. The weather moves it by tens of meters; use your location for a better start.';
+        : estimateLine(u);
 
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
@@ -75,7 +76,7 @@ export default function Altimeter() {
       <View style={styles.top}>
         <View style={{ flex: 1, gap: space.xs }}>
           <Text style={[type.label, { color: theme.inkSoft }]}>Elevation{elev?.estimated ? ', estimated' : ''}</Text>
-          <View style={styles.numberRow} accessible accessibilityLabel={elev ? `${formatElevation(elev.meters, u, loc)} ${u === 'ft' ? 'feet' : 'meters'}` : 'Waiting for the sensor'}>
+          <View style={styles.numberRow} accessible accessibilityLabel={elev ? `${formatElevation(elev.meters, u, loc)} ${unitWords(u)}` : 'Waiting for the sensor'}>
             <Text style={[type.reading, { color: theme.ink }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.15}>
               {elev ? formatElevation(elev.meters, u, loc) : '- - -'}
             </Text>
@@ -112,7 +113,7 @@ export default function Altimeter() {
       </Plate>
 
       <Small theme={theme} style={{ paddingHorizontal: space.xs }}>
-        Works without signal: the climb comes from the pressure sensor. Weather moves pressure too, about 8 meters for each hPa, so reset just before a climb.
+        {weatherNote(p.pressureUnit, u, loc)}
       </Small>
     </ScrollView>
   );

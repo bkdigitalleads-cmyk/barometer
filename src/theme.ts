@@ -34,13 +34,13 @@ export interface Theme {
   /** The one accent: needle, chart line, main button. */
   accent: string;
   onAccent: string;
-  /** A wash of the accent behind the chart line. */
-  accentWash: string;
   /** Picked: solid ink. */
   picked: string;
   onPicked: string;
-  /** Stretches with no readings on the chart. */
+  /** Stretches with no readings on the chart: a dim fill... */
   gap: string;
+  /** ...crossed by hatch lines, so a gap never reads as a band of readings. */
+  hatch: string;
   danger: string;
   /** The PDF page: white in both themes, as it prints. */
   paper: string;
@@ -62,10 +62,10 @@ export const lightTheme: Theme = {
   bezelInk: '#C9D0D3',
   accent: '#0B6E66',
   onAccent: '#FFFFFF',
-  accentWash: 'rgba(11, 110, 102, 0.10)',
   picked: '#101418',
   onPicked: '#FFFFFF',
-  gap: '#E4E7E2',
+  gap: '#EEF0EC',
+  hatch: '#BFC6BF',
   danger: '#B42318',
   paper: '#FFFFFF',
   scrim: 'rgba(8, 12, 14, 0.45)',
@@ -86,10 +86,10 @@ export const darkTheme: Theme = {
   bezelInk: '#9AA6AD',
   accent: '#5FD4C4',
   onAccent: '#04201D',
-  accentWash: 'rgba(95, 212, 196, 0.12)',
   picked: '#E8EEF0',
   onPicked: '#0A0F12',
-  gap: '#162026',
+  gap: '#10171B',
+  hatch: '#34424A',
   danger: '#FF8A80',
   paper: '#FFFFFF',
   scrim: 'rgba(0, 0, 0, 0.6)',

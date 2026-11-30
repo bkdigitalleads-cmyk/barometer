@@ -4,6 +4,7 @@
 // the app runs (pure .ts, imported directly by Node).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 const U = await import('../src/units.ts');
 const A = await import('../src/atmosphere.ts');
@@ -163,11 +164,14 @@ test('trend: thresholds. Under 1 hPa is Steady; 1 hPa or more is Rising or Falli
   assert.equal(R.trendText(R.trendAt(base, { t: T0 + 3 * H, hpa: 1012 }), 'hPa'), 'Rising, 2 hPa in 3 hours');
 });
 
-test('trend: needs a reading 1 to 3.5 hours back; says so when there is none; a shorter span is said', () => {
+test('trend: needs one stored reading 1 to 6 hours back; says so when there is none; a shorter span is said', () => {
   const r = [{ t: T0, hpa: 1010, source: 'open' }];
+  assert.equal(R.TREND_OLDEST_MS, 6 * H);
+  assert.equal(R.TREND_NEWEST_MS, H);
   assert.equal(R.trendAt(r, { t: T0 + 50 * MIN, hpa: 1008 }).kind, 'none', 'under an hour');
-  assert.equal(R.trendAt(r, { t: T0 + 3.6 * H, hpa: 1008 }).kind, 'none', 'over 3.5 hours');
-  assert.equal(R.trendText({ kind: 'none' }, 'hPa'), 'Trend shows after an hour of readings');
+  assert.equal(R.trendAt(r, { t: T0 + 6 * H + MIN, hpa: 1008 }).kind, 'none', 'over 6 hours');
+  assert.equal(R.trendAt(r, { t: T0 + 6 * H, hpa: 1008 }).kind, 'trend', 'exactly 6 hours');
+  assert.equal(R.trendText({ kind: 'none' }, 'hPa'), 'Trend shows once a stored reading is an hour old');
   const two = R.trendAt(r, { t: T0 + 2 * H, hpa: 1008 });
   assert.equal(R.trendText(two, 'hPa'), 'Falling, 2 hPa in 2 hours');
   const one = R.trendAt(r, { t: T0 + 70 * MIN, hpa: 1008.5 });
@@ -184,6 +188,53 @@ test('trend: needs a reading 1 to 3.5 hours back; says so when there is none; a 
   assert.equal(pick.fromT, T0 + 30 * MIN);
   assert.equal(R.spanWords(3 * H + 10 * MIN), '3 hours');
   assert.equal(R.spanWords(H + 31 * MIN), '2 hours');
+});
+
+test('trend, Brian\'s case (build 2): four hours in the background with two background readings early on now gives a trend with the real span', () => {
+  // Open until T0, then closed; iOS checks at 20 and 45 minutes, then not again; the app opens at 4 hours.
+  const open = series(T0 - H, 5 * MIN, Array.from({ length: 13 }, () => 1013.0));
+  const bg = [{ t: T0 + 20 * MIN, hpa: 1012.9, source: 'background' }, { t: T0 + 45 * MIN, hpa: 1012.8, source: 'background' }];
+  const now = { t: T0 + 4 * H, hpa: 1011.8 };
+  const tr = R.trendAt([...open, ...bg], now);
+  assert.equal(tr.kind, 'trend');
+  assert.equal(tr.fromT, T0 + 45 * MIN, 'the stored reading nearest three hours before');
+  assert.equal(R.spanWords(tr.spanMs), '3 hours');
+  assert.equal(R.trendText(tr, 'hPa'), 'Falling, 1 hPa in 3 hours');
+  // Only readings four or more hours back: the span said is the real one.
+  const early = R.trendAt([{ t: T0, hpa: 1013.0, source: 'background' }], { t: T0 + 4 * H, hpa: 1012.0 });
+  assert.equal(R.trendText(early, 'inHg'), 'Falling, 0.03 inHg in 4 hours');
+  const five = R.trendAt([{ t: T0, hpa: 1010, source: 'background' }], { t: T0 + 5.5 * H, hpa: 1012.5 });
+  assert.equal(R.trendText(five, 'hPa'), 'Rising, 2.5 hPa in 6 hours');
+  // Nothing in the window: the waiting line, not a made-up trend.
+  assert.equal(R.trendAt([{ t: T0, hpa: 1013, source: 'open' }], { t: T0 + 7 * H, hpa: 1010 }).kind, 'none');
+});
+
+test('trend: History\'s summary and the alert keep their own windows (unchanged in build 2)', () => {
+  assert.equal(AL.ALERT_WINDOW_MS, 3 * H);
+  const rs = [{ t: T0, hpa: 1015, source: 'background' }, { t: T0 + 4 * H, hpa: 1010, source: 'open' }];
+  assert.equal(AL.checkAlert(rs, 3, AL.NO_ALERT_YET), null, 'a change over four hours is not a three hour change');
+});
+
+// ---------- the altimeter tab follows the Settings units ----------
+
+const AT = await import('../src/altimeterText.ts');
+
+test('altimeter tab: every line follows the chosen units; feet and inHg never say meters or hPa, and the other way round', () => {
+  for (const p of U.PRESSURE_UNITS)
+    for (const u of U.ELEVATION_UNITS) {
+      const lines = [AT.estimateLine(u), AT.weatherNote(p, u), AT.unitWords(u)].join(' ');
+      if (u === 'ft') assert.doesNotMatch(lines, /\bmeters?\b|\bm\b/, `${p} ${u}: ${lines}`);
+      else assert.doesNotMatch(lines, /\bfeet\b|\bft\b/, `${p} ${u}`);
+      for (const other of U.PRESSURE_UNITS) if (other !== p && !(p === 'hPa' && other === 'mbar') && !(p === 'mbar' && other === 'hPa')) assert.ok(!lines.includes(` ${other} `), `${p} ${u} names ${other}`);
+      assert.ok(lines.includes(` ${p} `), `${p} ${u} names its unit`);
+    }
+  assert.equal(AT.weatherNote('inHg', 'ft'), 'Works without signal: the climb comes from the pressure sensor. Weather moves pressure too, and 0.1 inHg reads as about 93 ft, so reset just before a climb.');
+  assert.equal(AT.weatherNote('hPa', 'm'), 'Works without signal: the climb comes from the pressure sensor. Weather moves pressure too, and 1 hPa reads as about 8 m, so reset just before a climb.');
+  assert.match(AT.estimateLine('ft'), /tens of feet/);
+  const src = readFileSync(new URL('../src/screens/Altimeter.tsx', import.meta.url), 'utf8');
+  const strings = src.match(/'[^'\n]*'|`[^`]*`|>[^<>{}\n]+</g) ?? [];
+  // Words in sentences, not property names like fix.meters.
+  for (const t of strings) assert.doesNotMatch(t, /(?<![.\w])(meters|feet|hPa|inHg)\b/, `Altimeter.tsx names a unit itself: ${t}`);
 });
 
 // ---------- the chart: gaps ----------
@@ -216,6 +267,19 @@ test('chart gaps: the join limit is 45 minutes, or 1/120 of the range when longe
   const bg = series(T0, 3 * H, [1010, 1011, 1012], 'background');
   assert.equal(C.chartData(bg, T0, T0 + 6 * H).segments.length, 3);
   assert.equal(C.chartData(bg, T0 + 6 * H - 30 * D, T0 + 6 * H).segments.length, 1);
+});
+
+test('chart gaps: the hatch that marks a gap stays inside it, at 45 degrees, and fills it end to end', () => {
+  const [x, y, w, h] = [40, 10, 90, 60];
+  const lines = C.hatchLines(x, y, w, h);
+  assert.ok(lines.length >= Math.floor((w + h) / C.HATCH_STEP) - 1);
+  for (const [x1, y1, x2, y2] of lines) {
+    for (const [px, py] of [[x1, y1], [x2, y2]]) assert.ok(px >= x - 1e-6 && px <= x + w + 1e-6 && py >= y - 1e-6 && py <= y + h + 1e-6);
+    near(Math.abs(x2 - x1), Math.abs(y2 - y1), 1e-6);
+  }
+  assert.ok(Math.min(...lines.map((l) => Math.min(l[0], l[2]))) <= x + C.HATCH_STEP);
+  assert.ok(Math.max(...lines.map((l) => Math.max(l[0], l[2]))) >= x + w - C.HATCH_STEP);
+  assert.deepEqual(C.hatchLines(0, 0, 0, 10), []);
 });
 
 test('chart gaps: nothing in range is one gap; the thinned line never bridges a gap', () => {

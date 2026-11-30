@@ -41,8 +41,8 @@ export default function NoteDrawer({ visible, onClose, onSaved }: { visible: boo
       await data.addNote(label, t);
       savedHaptic();
       onSaved();
-    } catch (e: any) {
-      Alert.alert('The note was not saved', e?.message ?? 'Try once more.');
+    } catch {
+      Alert.alert('The note was not saved', 'Try once more. If it keeps happening, close the app and open it again.');
     } finally {
       setBusy(false);
     }

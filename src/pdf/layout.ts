@@ -15,7 +15,7 @@ import type { Reading } from '../readings.ts';
 import { DIRECTION_WORD, directionOf } from '../readings.ts';
 import type { Note } from '../notes.ts';
 import type { RangeId } from '../chart.ts';
-import { chartData, pressureScale, RANGES, summary, thin, timeTicks, GAP_TEXT } from '../chart.ts';
+import { chartData, hatchLines, pressureScale, RANGES, summary, thin, timeTicks, GAP_TEXT } from '../chart.ts';
 import { formatChange, formatPressure, fromHpa, type PressureUnit } from '../units.ts';
 import { formatDate, formatShortDate, formatTime, tickLabel } from '../format.ts';
 
@@ -56,8 +56,9 @@ export const PAGE_INK = '#101418';
 export const PAGE_SOFT = '#4A5258';
 export const PAGE_FAINT = '#858D93';
 export const PAGE_RULE = '#D9DDD8';
-/** The empty stretches with no readings. */
-export const PAGE_GAP = '#EEF0EC';
+/** The empty stretches with no readings: a dim fill crossed by hatch lines. */
+export const PAGE_GAP = '#F1F3EF';
+export const PAGE_HATCH = '#C9CEC8';
 /** The line: the app's teal, dark enough to print and copy. */
 export const PAGE_LINE = '#0B5E57';
 
@@ -128,7 +129,12 @@ export function layoutPage(m: Measure, input: PageInput): Page {
   const ch = Math.round(H * 0.36);
   const X = (t: number) => cx + ((t - input.from) / Math.max(1, input.to - input.from)) * cwid;
   const Y = (hpa: number) => ctop + ch - ((fromHpa(hpa, unit) - scale.min) / Math.max(1e-9, scale.max - scale.min)) * ch;
-  for (const g of data.gaps) ops.push({ k: 'rect', x: X(g.from), y: ctop, w: Math.max(0.5, X(g.to) - X(g.from)), h: ch, fill: PAGE_GAP });
+  for (const g of data.gaps) {
+    const gx = X(g.from);
+    const gw = Math.max(0.5, X(g.to) - gx);
+    ops.push({ k: 'rect', x: gx, y: ctop, w: gw, h: ch, fill: PAGE_GAP });
+    for (const [x1, y1, x2, y2] of hatchLines(gx, ctop, gw, ch, 5)) ops.push({ k: 'line', x1, y1, x2, y2, color: PAGE_HATCH, lw: 0.5 });
+  }
   for (const t of scale.ticks) {
     const ty = ctop + ch - ((t - scale.min) / Math.max(1e-9, scale.max - scale.min)) * ch;
     ops.push({ k: 'line', x1: cx, y1: ty, x2: cx + cwid, y2: ty, color: PAGE_RULE, lw: 0.6 });
@@ -153,8 +159,10 @@ export function layoutPage(m: Measure, input: PageInput): Page {
   });
   y = ctop + ch + 30;
   if (data.gaps.length > 0 && data.points.length > 0) {
-    ops.push({ k: 'rect', x: M, y: y - 8, w: 10, h: 10, fill: PAGE_GAP, stroke: PAGE_RULE, lw: 0.5 });
-    text(M + 16, y, GAP_TEXT, 'regular', 9, PAGE_SOFT);
+    // The legend's sample is the gap itself: the same fill and hatch, a short bar with no outline.
+    ops.push({ k: 'rect', x: M, y: y - 8, w: 22, h: 9, fill: PAGE_GAP });
+    for (const [x1, y1, x2, y2] of hatchLines(M, y - 8, 22, 9, 5)) ops.push({ k: 'line', x1, y1, x2, y2, color: PAGE_HATCH, lw: 0.5 });
+    text(M + 28, y, GAP_TEXT, 'regular', 9, PAGE_SOFT);
     y += 16;
   }
 

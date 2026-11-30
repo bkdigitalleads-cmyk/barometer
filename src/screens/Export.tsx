@@ -69,8 +69,8 @@ export default function Export({ onBack }: { onBack: () => void }) {
       }
       savedHaptic();
       maybeRequestReview('firstExport');
-    } catch (e: any) {
-      Alert.alert('The export did not go out', e?.message ?? 'Try once more.');
+    } catch {
+      Alert.alert('The export did not go out', 'Try once more. If it keeps happening, close the app and open it again.');
     } finally {
       setBusy(null);
     }

@@ -121,7 +121,7 @@ test('app.json: identity, iPhone only, plugins (background readings, push entitl
   assert.equal(app.slug, 'barometer');
   assert.equal(app.ios.bundleIdentifier, 'com.bwk.barometer');
   assert.equal(app.version, '1.0.0');
-  assert.equal(app.ios.buildNumber, '1');
+  assert.equal(app.ios.buildNumber, '2', 'build 2: altimeter units, the height glyph, hatched gaps, the 1 to 6 hour trend, plain alert text');
   assert.equal(app.ios.supportsTablet, false);
   assert.equal(app.owner, 'bkdeveloper123');
   assert.equal(app.ios.infoPlist.LSApplicationCategoryType, 'public.app-category.weather');
@@ -182,7 +182,7 @@ test('copy voice: no banned words, exclamation marks or em dashes in anything a 
   const banned = new RegExp(`\\b(Unlock|Premium|Seamless|Effortless|${['Wel', 'come'].join('')}|Let's)\\b`);
   for (const f of visibleSources()) {
     const s = readFileSync(f, 'utf8');
-    assert.ok(!s.includes('—'), `em dash in ${f}`);
+    assert.ok(!s.includes('\u2014'), `em dash in ${f}`);
     // Strings only: quoted text in code, all of Markdown and HTML.
     const strings = f.endsWith('.md') || f.endsWith('.html') ? [s.replace(RULES, '')] : s.match(/'[^'\n]*'|"[^"\n]*"|`[^`]*`|>[^<>{}\n]+</g) ?? [];
     for (const t of strings) {
@@ -214,6 +214,32 @@ test('health words appear in the app only as the note labels a person picks', ()
   assert.match(read('src/notes.ts'), /PRESET_LABELS = \['Headache', 'Joint pain', 'Fishing', 'Hike'\]/);
 });
 
+test('build 2: the chart draws gaps hatched and plotted stretches plain; the legend swatch is the gap, not a box; Type my elevation has a height glyph', () => {
+  const chart = read('src/ui/Chart.tsx');
+  assert.match(chart, /hatchLines\(x, top, w, h\)/);
+  assert.doesNotMatch(chart, /accentWash|const area/);
+  assert.match(chart, /export function GapSwatch/);
+  const hist = read('src/screens/History.tsx');
+  assert.match(hist, /<GapSwatch theme=\{theme\} \/>/);
+  assert.doesNotMatch(hist, /swatch:|borderColor: theme\.rule \}\]\} \/>/);
+  assert.match(read('src/pdf/layout.ts'), /hatchLines\(M, y - 8, 22, 9, 5\)/);
+  assert.match(read('src/screens/Settings.tsx'), /glyph="height" label=\{p\.typed \? 'Change my typed elevation' : 'Type my elevation'\}/);
+  assert.match(read('src/ui/Glyph.tsx'), /height: \[/);
+});
+
+test('build 2: no alert shows raw error text, except purchase and restore', () => {
+  const allowed = ['src/screens/Paywall.tsx', 'src/screens/Settings.tsx'];
+  for (const f of [...walk(`${ROOT}src`, ['.tsx', '.ts']), `${ROOT}App.tsx`]) {
+    const s = readFileSync(f, 'utf8');
+    for (const m of s.matchAll(/Alert\.alert\(([^;]*)\);/g)) {
+      const call = m[1];
+      if (!/\.message|\.error|String\(e/.test(call)) continue;
+      assert.ok(allowed.some((a) => f.endsWith(a)), `raw error text in an alert: ${f}: ${call.slice(0, 80)}`);
+      assert.match(call, /purchase did not go through|Restore did not work/, `only purchase and restore may show the store's words: ${f}`);
+    }
+  }
+});
+
 test('the words the brief asks for: the trend, the gap and the alert', () => {
   assert.match(read('src/readings.ts'), /`\$\{DIRECTION_WORD\[trend\.direction\]\}, \$\{formatChange/);
   assert.match(read('src/chart.ts'), /GAP_TEXT = 'No readings while the app was closed\.'/);
@@ -241,19 +267,77 @@ test('store: names, subtitles and keywords within the limits, no word of the nam
   const taken = new Set(`${name} ${sub}`.toLowerCase().split(/[^a-z]+/).filter(Boolean));
   for (const w of kw.split(',')) assert.ok(!taken.has(w), w);
   assert.equal(new Set(kw.split(',')).size, kw.split(',').length);
-  const es = m.slice(m.indexOf('## Spanish (Mexico)'));
-  const esName = es.match(/Name \(\d+\/30\): (.*)/)[1];
-  const esSub = es.match(/Subtitle \(\d+\/30\): (.*)/)[1];
-  const esKw = es.match(/Keywords \(\d+\/100\): (.*)/)[1];
-  assert.equal(esName, 'Altimeter: My Elevation Now');
-  assert.equal(esSub, 'Air Pressure Tracker, Gauge');
-  assert.ok(esName.length <= 30 && esSub.length <= 30 && Buffer.byteLength(esKw) <= 100, `${Buffer.byteLength(esKw)}`);
   for (const [label, text] of [['Name', name], ['Subtitle', sub]]) assert.ok(m.includes(`## ${label} (${text.length}/30)`));
   assert.ok(m.includes(`(${Buffer.byteLength(kw)}/100)`));
-  assert.ok(es.includes(`Keywords (${Buffer.byteLength(esKw)}/100)`));
   const promo = section(m, 'Promotional text');
   assert.ok(promo.length <= 170);
   assert.ok(m.includes(`## Promotional text (${promo.length}/170)`));
+});
+
+/** The nine extra listings, as entered in App Store Connect on Nov 29, 2026. */
+const LISTINGS = [
+  ['Spanish (Mexico)', 'Altimeter: My Elevation Now', 'Altitude Meter & Barometer', 'free,height,sea,level,above,feet,meters,hiking,trail,mountain,ski,climb,offline,pressure,hpa,mmhg'],
+  ['Arabic', 'Altimeter & Barometer Offline', 'Elevation, Altitude, Pressure', 'my,free,barometric,air,hpa,mbar,inhg,mmhg,hiking,ski,mountain,trail,sea,level,feet,meters,gauge'],
+  ['French', 'Elevation: My Altitude Meter', 'Altimeter, Height, Sea Level', 'free,barometer,barometric,pressure,hpa,hiking,mountain,ski,climb,trail,offline,feet,meters,current'],
+  ['Korean', 'Barometer & Altimeter: hPa', 'Barometric Pressure, Elevation', 'my,altitude,free,air,mbar,inhg,mmhg,psi,kpa,weather,gauge,sensor,offline,hiking,fishing,boat,dial'],
+  ['Portuguese (Brazil)', 'My Elevation: Altimeter App', 'Altitude Above Sea Level, Feet', 'free,barometer,pressure,barometric,hpa,meters,height,hiking,ski,mountain,trail,climb,offline,current'],
+  ['Russian', 'Pressure: Barometer hPa, inHg', 'Barometric Trend, Chart, Alert', 'air,atmospheric,altimeter,elevation,altitude,free,mbar,mmhg,weather,change,history,headache,migraine'],
+  ['Vietnamese', 'Altitude: Elevation Altimeter', 'Hiking, Ski & Mountain Height', 'my,free,barometer,pressure,barometric,hpa,sea,level,feet,meters,trail,trek,climb,offline,current'],
+  ['Chinese (Simplified)', 'Barometer: Air Pressure, hPa', 'Altimeter & My Elevation Now', 'free,barometric,altitude,atmospheric,mbar,inhg,mmhg,kpa,psi,gauge,dial,sensor,weather,fishing,sinus'],
+  ['Chinese (Traditional)', 'Elevation & Altimeter Offline', 'Barometer, Pressure Trend, hPa', 'my,altitude,free,barometric,air,atmospheric,sea,level,feet,meters,hiking,ski,alert,headache,joint'],
+];
+
+test('store: the ten listings. English (U.S.) unchanged; nine more in the table, each within the limits, no word of its name or subtitle in its keywords, no repeats, no spaces', () => {
+  const m = read('store/metadata.md');
+  const table = m.slice(m.indexOf('## Extra listings indexed for US search'), m.indexOf('## Promotional text'));
+  const rows = table.split('\n').filter((l) => /^\| [A-Z]/.test(l) && !l.startsWith('| Listing'));
+  assert.equal(rows.length, 9);
+  const parsed = rows.map((r) => r.split('|').slice(1, -1).map((c) => c.trim()));
+  for (const [lang, name, sub, kw] of LISTINGS) {
+    const row = parsed.find((c) => c[0] === lang);
+    assert.ok(row, lang);
+    assert.equal(row[1], `${name} (${name.length}/30)`, lang);
+    assert.equal(row[2], `${sub} (${sub.length}/30)`, lang);
+    assert.equal(row[3], `${kw} (${Buffer.byteLength(kw)}/100)`, lang);
+    assert.ok(name.length <= 30 && sub.length <= 30, lang);
+    assert.ok(Buffer.byteLength(kw) <= 100 && !/\s/.test(kw), lang);
+    const words = kw.split(',');
+    assert.equal(new Set(words).size, words.length, `${lang}: a repeated keyword`);
+    const taken = new Set(`${name} ${sub}`.toLowerCase().split(/[^a-z]+/).filter(Boolean));
+    for (const w of words) assert.ok(!taken.has(w), `${lang}: ${w} is already in the name or subtitle`);
+  }
+  assert.match(table, /ASOMobile check of Nov 29, 2026/);
+  for (const s of ['altimeter free 701', 'elevation 575', 'barometer 570', 'barometric pressure 463', 'altimeter 357', 'pressure 247', 'my elevation 200', 'hpa 135', 'altitude 104']) assert.ok(table.includes(s), s);
+});
+
+test('store: the App Store screenshots and the purchase review screenshot: sizes, RGB with no alpha, sRGB, from the screens in the plan', () => {
+  const png = (f) => {
+    const b = readFileSync(`${ROOT}${f}`);
+    const chunks = [];
+    for (let at = 8; at < b.length; ) {
+      const len = b.readUInt32BE(at);
+      chunks.push(b.toString('latin1', at + 4, at + 8));
+      at += 12 + len;
+    }
+    return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), depth: b[24], color: b[25], chunks };
+  };
+  for (const [tag, w, h] of [['69', 1320, 2868], ['63', 1206, 2622]])
+    for (let i = 1; i <= 6; i++) {
+      const p = png(`store/screenshots/${tag}-${i}.png`);
+      assert.deepEqual([p.w, p.h, p.depth, p.color], [w, h, 8, 2], `${tag}-${i}`);
+      assert.ok(p.chunks.includes('iCCP'), `${tag}-${i} sRGB profile`);
+    }
+  const r = png('store/screenshots/paywall-review.png');
+  assert.deepEqual([r.w, r.h, r.depth, r.color], [1179, 2556, 8, 2]);
+  assert.ok(r.chunks.includes('iCCP'));
+  const js = read('store/screenshots.js');
+  const m = read('store/metadata.md');
+  for (const c of ['Air Pressure, Right Now', 'Rising or Falling at a Glance', 'Your Elevation Without Signal', 'A Heads-Up on a Big Change', 'Notes on the Chart', 'PDF and CSV Export']) {
+    assert.ok(js.includes(`'${c}'`), c);
+    assert.ok(m.includes(`"${c}"`), c);
+  }
+  for (const f of ['1-gauge', '2-chart', '3-altimeter', '4-alert', '5-notes', '6-export', 'paywall-in-app']) assert.ok(existsSync(`${ROOT}store/screens/${f}.png`), f);
+  assert.match(m, /\$2\.99 a week \(3 days free, then \$2\.99 a week, No payment now\), \$9\.99 a year and \$19\.99 once/);
 });
 
 test('store: description leads with outcomes; category Weather and Utilities; privacy label Purchases only; 4+; six screenshots', () => {
@@ -312,6 +396,14 @@ test('icon: the shipped files are Ridge, 1024 square RGB with no alpha, the fog 
   const logo = readFileSync(`${ROOT}docs/icon-512.png`);
   assert.equal(logo[25], 6, 'the website logo keeps an alpha channel for its rounded corners');
   assert.match(read('docs/index.html'), /alt="Barometer app icon: a dial over a mountain ridge/);
+});
+
+test('design: the build 2 fixed screens rendered at 6.3 inch (402x874 points at 3x), light and dark', () => {
+  for (const n of ['03-chart-24h', '04-chart-7d', '06-notes', '11-settings', '20-gauge-after-background', '21-altimeter-ft-inhg', '22-altimeter-estimated'])
+    for (const s of ['light', 'dark']) {
+      const b = readFileSync(`${ROOT}docs/design/build2/${n}-${s}.png`);
+      assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1206, 2622], `${n}-${s}`);
+    }
 });
 
 test('fonts: only SIL OFL, with the licence; Archivo Tab digits are all one width', async () => {

@@ -2,6 +2,17 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why, and how it was checked.
 
+- 2026-11-30: 1.0.0 build 2 and the store files (branch claude/barometer-build-2 from main after PR 1 merged; PR, not merged, no build started). From Brian's test of build 1 on his iPhone (6.3 inch, iOS 26) on Nov 29.
+  - Altimeter tab: two lines named meters and hPa whatever Settings said ("tens of meters", "about 8 meters for each hPa"). Every sentence on the tab now comes from src/altimeterText.ts in the chosen units: "The weather moves it by tens of feet", "0.1 inHg reads as about 93 ft" (a round step per unit, src/atmosphere.ts `climbPerStep`). The VoiceOver label for the elevation says feet or meters from the same place.
+  - Settings, Type my elevation: a new height glyph (a measuring arrow between two ground lines, with marks) in place of the calendar.
+  - History chart: the wash under the line made the stretches with readings read as the dark band and the empty ones as the light one. Now a gap is dimmed and crossed by fine 45 degree hatch lines with no line through it, the plotted stretches are plain (the line only), and the legend's sample is the same fill and hatch as a short bar with no outline, so it no longer looks like a checkbox. The PDF chart draws the same hatch (src/chart.ts `hatchLines`, shared). The unused `accentWash` token is gone.
+  - Gauge trend: the rule looked between 1 and 3.5 hours back, so after four hours in the background with both background readings in the first hour there was nothing in the window and the gauge said it was waiting. It now takes the stored reading nearest three hours before anywhere from 1 to 6 hours back and says the real span ("Falling, 0.03 inHg in 4 hours"); the waiting line ("Trend shows once a stored reading is an hour old") only shows with no stored reading in that window. History's summary and the alert keep their own windows (the alert's three hours is unchanged).
+  - Alerts: the note and export alerts showed the system's error text; they now say "Try once more. If it keeps happening, close the app and open it again." Only the purchase and restore alerts show the store's own words, as before.
+  - Not changed: the paywall, the offer, the background schedule, the free and Pro rules.
+  - Store files: the six App Store screenshots from the plan at 1320x2868 and 1206x2622 and the purchase review screenshot (the in-app paywall alone, 1179x2556, with $2.99 a week and 3 days free, $9.99 a year, $19.99 once), PNG, RGB, no alpha, sRGB, by `node store/screenshots.js` from the fixed screens in store/screens/ (made-up readings, US units). store/metadata.md has the ten listings entered in App Store Connect (English unchanged, nine more in a table), the ASOMobile numbers of Nov 29 behind the names, the real prices and the screenshot files.
+  - app.json `ios.buildNumber` 2; version stays 1.0.0.
+  - Checked: `npx tsc --noEmit` clean; `npm test` 62 passing (new: Brian's four-hour case and the 1 to 6 hour window with the real span, the alert window unchanged, every Altimeter sentence in every unit pair and no unit written into Altimeter.tsx itself, the hatch staying inside its gap, the chart and legend drawing, the height glyph, no raw error text in alerts outside purchase and restore, the ten listings within the limits with no word of a listing's name or subtitle in its keywords, the thirteen store images' sizes, RGB, no alpha and sRGB, the 6.3 inch renders, build number 2); `npx expo export --platform ios` bundles; `npx expo config --type introspect` unchanged apart from the build number. Looked at: the fixed screens at 6.3 inch in light and dark, all thirteen store images.
+
 - 2026-11-27: 1.0.0 build 1, the last value from Cowork (same branch claude/barometer-1.0.0 and PR, no merge, no EAS; version and build number unchanged): app.json `extra.eas.projectId` is e34c37bf-76bb-4de5-a5da-1c98131c247e (Expo project bkdeveloper123/barometer; owner bkdeveloper123 and slug barometer already matched). No placeholder is left anywhere in the repo; a new check looks for one across the app, modules, plugins, docs, store, notes, tests and workflows. Checked: `npx tsc --noEmit` clean, `npm test` passing, `npx expo config --type introspect` shows the project id, owner and slug.
 
 - 2026-11-27: 1.0.0 build 1, setup values from Cowork (same branch claude/barometer-1.0.0 and PR, no merge, no EAS; version and build number unchanged).
@@ -23,6 +34,15 @@ Newest first. One entry per commit: date, version/build, what changed and why, a
   - Design: "the bulkhead instrument" (docs/design/NOTES.md), its own kit, Archivo Tab. 19 screens rendered in light and dark in docs/design/after; three icon options in docs/design/icon-options.png (at the time none was picked and assets held a plain stand-in tile; Brian then picked Ridge, entry above).
   - Store and site: store/metadata.md (both listings, promo, description, What's New, review note, screenshot plan, privacy label, pricing), docs/ (landing, privacy, support with an FAQ, sitemap, robots, og-image).
   - Checked: `npx tsc --noEmit` clean; `npm test` (see the PR for the count); `npx expo export --platform ios` bundles; `npx expo config --type introspect` shows `ios.entitlements` `{}`, only NSMotionUsageDescription and NSLocationWhenInUseUsageDescription, UIBackgroundModes fetch and processing, and the two task identifiers.
+
+## TestFlight checklist (1.0.0 build 2)
+
+1. Settings: Feet and inHg. Altimeter tab: every line says feet, ft or inHg ("tens of feet", "0.1 inHg reads as about 93 ft"), none says meters or hPa. Switch to Meters and hPa and back: the lines follow.
+2. Settings: Type my elevation shows the height mark (a measuring arrow), not a calendar.
+3. History, 24H after a night closed: the empty stretches are dimmed and hatched, the stretches with readings are plain with only the line, and the sample next to "No readings while the app was closed." is a short hatched bar that does not look tappable. Same in 7D and in dark mode, and in an exported PDF.
+4. Trend: open the app, then leave it in the background (not swiped away) for four hours or more. Open it: the gauge shows a trend with the real span, like "Falling, 0.03 inHg in 4 hours", as long as one stored reading is from 1 to 6 hours ago. On a fresh install the first hour still says "Trend shows once a stored reading is an hour old".
+5. Alerts: add a note and export with Airplane Mode on and off; any alert says what to do in plain words, never system error text.
+6. Quick pass of build 1's list: the gauge, units, the climb on stairs, the change alert, notes, export, both paywalls with $2.99 a week (3 days free), $9.99 a year and $19.99 once, and restore.
 
 ## TestFlight checklist (1.0.0 build 1)
 

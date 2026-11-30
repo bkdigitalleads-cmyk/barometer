@@ -199,5 +199,28 @@ export function summary(points: Reading[]): { low: Reading; high: Reading; first
   return { low, high, first, last, change: last.hpa - first.hpa };
 }
 
+/** Space between the hatch lines that mark a gap, in points. */
+export const HATCH_STEP = 6;
+
+/**
+ * The hatch that marks a gap: 45 degree lines across the rectangle, each
+ * cut to its edges, as [x1, y1, x2, y2] (top-left origin). The screen and
+ * the PDF draw the same lines, so a gap looks the same in both and can
+ * never be mistaken for a stretch with readings.
+ */
+export function hatchLines(x: number, y: number, w: number, h: number, step = HATCH_STEP): [number, number, number, number][] {
+  const out: [number, number, number, number][] = [];
+  if (!(w > 0) || !(h > 0)) return out;
+  // Lines rise left to right; each starts on the bottom edge's line at x0.
+  const first = Math.floor((x - h) / step) * step;
+  for (let x0 = first; x0 <= x + w; x0 += step) {
+    const t0 = Math.max(0, (x - x0) / h);
+    const t1 = Math.min(1, (x + w - x0) / h);
+    if (t1 - t0 <= 1e-9) continue;
+    out.push([x0 + h * t0, y + h - h * t0, x0 + h * t1, y + h - h * t1]);
+  }
+  return out;
+}
+
 /** The words under a chart with a gap. */
 export const GAP_TEXT = 'No readings while the app was closed.';
