@@ -274,7 +274,7 @@ test('store: names, subtitles and keywords within the limits, no word of the nam
   assert.ok(m.includes(`## Promotional text (${promo.length}/170)`));
 });
 
-/** The nine extra listings, as entered in App Store Connect on Nov 29, 2026. */
+/** The nine extra listings, as entered in App Store Connect on Nov 29, 2026 (the Vietnamese subtitle changed on Nov 30). */
 const LISTINGS = [
   ['Spanish (Mexico)', 'Altimeter: My Elevation Now', 'Altitude Meter & Barometer', 'free,height,sea,level,above,feet,meters,hiking,trail,mountain,ski,climb,offline,pressure,hpa,mmhg'],
   ['Arabic', 'Altimeter & Barometer Offline', 'Elevation, Altitude, Pressure', 'my,free,barometric,air,hpa,mbar,inhg,mmhg,hiking,ski,mountain,trail,sea,level,feet,meters,gauge'],
@@ -282,7 +282,7 @@ const LISTINGS = [
   ['Korean', 'Barometer & Altimeter: hPa', 'Barometric Pressure, Elevation', 'my,altitude,free,air,mbar,inhg,mmhg,psi,kpa,weather,gauge,sensor,offline,hiking,fishing,boat,dial'],
   ['Portuguese (Brazil)', 'My Elevation: Altimeter App', 'Altitude Above Sea Level, Feet', 'free,barometer,pressure,barometric,hpa,meters,height,hiking,ski,mountain,trail,climb,offline,current'],
   ['Russian', 'Pressure: Barometer hPa, inHg', 'Barometric Trend, Chart, Alert', 'air,atmospheric,altimeter,elevation,altitude,free,mbar,mmhg,weather,change,history,headache,migraine'],
-  ['Vietnamese', 'Altitude: Elevation Altimeter', 'Hiking, Ski & Mountain Height', 'my,free,barometer,pressure,barometric,hpa,sea,level,feet,meters,trail,trek,climb,offline,current'],
+  ['Vietnamese', 'Altitude: Elevation Altimeter', 'For Hiking, Skiing & Climbing', 'my,free,barometer,pressure,barometric,hpa,sea,level,feet,meters,trail,trek,climb,offline,current'],
   ['Chinese (Simplified)', 'Barometer: Air Pressure, hPa', 'Altimeter & My Elevation Now', 'free,barometric,altitude,atmospheric,mbar,inhg,mmhg,kpa,psi,gauge,dial,sensor,weather,fishing,sinus'],
   ['Chinese (Traditional)', 'Elevation & Altimeter Offline', 'Barometer, Pressure Trend, hPa', 'my,altitude,free,barometric,air,atmospheric,sea,level,feet,meters,hiking,ski,alert,headache,joint'],
 ];
@@ -307,6 +307,7 @@ test('store: the ten listings. English (U.S.) unchanged; nine more in the table,
     for (const w of words) assert.ok(!taken.has(w), `${lang}: ${w} is already in the name or subtitle`);
   }
   assert.match(table, /ASOMobile check of Nov 29, 2026/);
+  assert.doesNotMatch(table, /\| Hiking, Ski & Mountain Height/, 'the old Vietnamese subtitle is gone from the table');
   for (const s of ['altimeter free 701', 'elevation 575', 'barometer 570', 'barometric pressure 463', 'altimeter 357', 'pressure 247', 'my elevation 200', 'hpa 135', 'altitude 104']) assert.ok(table.includes(s), s);
 });
 

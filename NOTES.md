@@ -2,6 +2,11 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why, and how it was checked.
 
+- 2026-11-30: store text only, Brian's decisions on the build 2 notes (same branch claude/barometer-build-2 and PR, not merged; no app code, nothing under the EAS path filters). The merge waits for Brian's overnight background reading check on build 1, so build 2 does not replace build 1 on his phone tonight.
+  - The Vietnamese subtitle is now "For Hiking, Skiing & Climbing" (29 characters), as changed in App Store Connect; its name and keywords are unchanged. store/metadata.md and the listing test match.
+  - Kept, by Brian's decision: the error text under the plain words on the two failure screens, and the 7 day chart as it is.
+  - Checked: `npx tsc --noEmit` clean; `npm test` 62 passing (the listing test checks the new subtitle, its length and that no keyword repeats one of its words, and that the old subtitle is gone).
+
 - 2026-11-30: 1.0.0 build 2 and the store files (branch claude/barometer-build-2 from main after PR 1 merged; PR, not merged, no build started). From Brian's test of build 1 on his iPhone (6.3 inch, iOS 26) on Nov 29.
   - Altimeter tab: two lines named meters and hPa whatever Settings said ("tens of meters", "about 8 meters for each hPa"). Every sentence on the tab now comes from src/altimeterText.ts in the chosen units: "The weather moves it by tens of feet", "0.1 inHg reads as about 93 ft" (a round step per unit, src/atmosphere.ts `climbPerStep`). The VoiceOver label for the elevation says feet or meters from the same place.
   - Settings, Type my elevation: a new height glyph (a measuring arrow between two ground lines, with marks) in place of the calendar.
@@ -62,9 +67,9 @@ Newest first. One entry per commit: date, version/build, what changed and why, a
 
 ## Noticed, not changed
 
-- Build 2: the Vietnamese subtitle "Hiking, Ski & Mountain Height" can read as if the app tells how tall a mountain is; it measures your own elevation and climb. Something like "Hiking, Ski & Trail Elevation" (29) says what it does. The Russian subtitle names Alert and Chart, which are Pro in their week and month form; fine as the paywall says what is free.
-- Build 2: the "Your readings did not open" screen and the render guard's crash screen still print the error message in small text under the plain words (screens, not alerts; useful for support).
-- Build 2: with background readings a couple of hours apart, the 7 day chart is mostly hatched with dots; honest, but busy.
+- Build 2: the Vietnamese subtitle "Hiking, Ski & Mountain Height" could read as if the app tells how tall a mountain is. Fixed Nov 30: Brian changed it in App Store Connect to "For Hiking, Skiing & Climbing". The Russian subtitle names Alert and Chart, which are Pro in their week and month form; fine as the paywall says what is free.
+- Build 2: the "Your readings did not open" screen and the render guard's crash screen still print the error message in small text under the plain words (screens, not alerts). Kept: Brian's decision, Nov 30; it helps support.
+- Build 2: with background readings a couple of hours apart, the 7 day chart is mostly hatched with dots; honest, but busy. Kept as it is: Brian's decision, Nov 30.
 
 - The brief's third onboarding line was "get a heads-up before a big change". "Before" reads like a forecast; the alert fires during a change, from stored readings. The screen says "Get a heads-up on a big change." (the description's own wording). Kept: Brian's decision, Nov 27.
 - The Spanish (Mexico) keyword list as briefed was 107 bytes; `hpa` and `inhg` were dropped (already indexed from the English listing) to make 98. Kept: Brian's decision, Nov 27. Seven more of its words repeat the English keywords; new words there would widen the reach.

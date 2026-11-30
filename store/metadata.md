@@ -18,7 +18,7 @@ my,altitude,air,atmospheric,tracker,free,gauge,mbar,inhg,weather,fishing,headach
 Rule: no word from the name or the subtitle (barometer, barometric, pressure, altimeter, elevation, hpa), no repeats, no brand names. With the name and subtitle Apple can form: barometer, altimeter, altimeter free, elevation, my elevation, barometric pressure, air pressure, pressure tracker, pressure gauge, hpa, atmospheric pressure, barometer for fishing, headache tracker, migraine weather, pressure log.
 
 ## Extra listings indexed for US search
-Apple also reads these nine localizations for searches in the US store. Each holds its own English name, subtitle and keyword field, and the English description and promotional text (the app's own text is in English); phrases form only inside one listing. As entered in App Store Connect (Nov 29, 2026). English (U.S.), above, is unchanged.
+Apple also reads these nine localizations for searches in the US store. Each holds its own English name, subtitle and keyword field, and the English description and promotional text (the app's own text is in English); phrases form only inside one listing. As entered in App Store Connect (Nov 29, 2026; the Vietnamese subtitle changed Nov 30, see below). English (U.S.), above, is unchanged.
 
 | Listing | Name | Subtitle | Keywords |
 |---|---|---|---|
@@ -28,13 +28,13 @@ Apple also reads these nine localizations for searches in the US store. Each hol
 | Korean | Barometer & Altimeter: hPa (26/30) | Barometric Pressure, Elevation (30/30) | my,altitude,free,air,mbar,inhg,mmhg,psi,kpa,weather,gauge,sensor,offline,hiking,fishing,boat,dial (97/100) |
 | Portuguese (Brazil) | My Elevation: Altimeter App (27/30) | Altitude Above Sea Level, Feet (30/30) | free,barometer,pressure,barometric,hpa,meters,height,hiking,ski,mountain,trail,climb,offline,current (100/100) |
 | Russian | Pressure: Barometer hPa, inHg (29/30) | Barometric Trend, Chart, Alert (30/30) | air,atmospheric,altimeter,elevation,altitude,free,mbar,mmhg,weather,change,history,headache,migraine (100/100) |
-| Vietnamese | Altitude: Elevation Altimeter (29/30) | Hiking, Ski & Mountain Height (29/30) | my,free,barometer,pressure,barometric,hpa,sea,level,feet,meters,trail,trek,climb,offline,current (96/100) |
+| Vietnamese | Altitude: Elevation Altimeter (29/30) | For Hiking, Skiing & Climbing (29/30) | my,free,barometer,pressure,barometric,hpa,sea,level,feet,meters,trail,trek,climb,offline,current (96/100) |
 | Chinese (Simplified) | Barometer: Air Pressure, hPa (28/30) | Altimeter & My Elevation Now (28/30) | free,barometric,altitude,atmospheric,mbar,inhg,mmhg,kpa,psi,gauge,dial,sensor,weather,fishing,sinus (99/100) |
 | Chinese (Traditional) | Elevation & Altimeter Offline (29/30) | Barometer, Pressure Trend, hPa (30/30) | my,altitude,free,barometric,air,atmospheric,sea,level,feet,meters,hiking,ski,alert,headache,joint (97/100) |
 
 The names follow the ASOMobile check of Nov 29, 2026, US searches a day: altimeter free 701, elevation 575, barometer 570, barometric pressure 463, altimeter 357, pressure 247, my elevation 200, hpa 135, altitude 104. Fishing barometer, sea level pressure, atmospheric pressure and pressure tracker were near zero, so no name or subtitle leads with them now.
 
-Every name and subtitle is at most 30 characters, every keyword field at most 100 bytes with no spaces, and no keyword repeats a word from its own listing's name or subtitle (`npm test` checks all ten listings). The Spanish (Mexico) listing replaces the 1.0.0 one ("Air Pressure Tracker, Gauge" and the trimmed keywords).
+Every name and subtitle is at most 30 characters, every keyword field at most 100 bytes with no spaces, and no keyword repeats a word from its own listing's name or subtitle (`npm test` checks all ten listings). The Vietnamese subtitle was "Hiking, Ski & Mountain Height" until Nov 30, 2026; it could read as if the app tells how tall a mountain is, so Brian changed it to "For Hiking, Skiing & Climbing" (its name and keywords are unchanged). The Spanish (Mexico) listing replaces the 1.0.0 one ("Air Pressure Tracker, Gauge" and the trimmed keywords).
 
 ## Promotional text (156/170)
 See the air pressure where you are, whether it is rising or falling, and your elevation without signal. A chart of the last day, week and month. No account.
