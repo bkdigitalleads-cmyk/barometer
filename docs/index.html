@@ -6,6 +6,7 @@
 <title>Barometer: Barometric Pressure and Altimeter for iPhone</title>
 <meta name="description" content="Barometer shows the air pressure where you are from your iPhone's own sensor, whether it is rising or falling, your elevation without signal, and a chart of the last day, week and month. Change alerts, notes, PDF and CSV. Offline, no account.">
 <link rel="canonical" href="https://bkdigitalleads-cmyk.github.io/barometer/">
+<meta name="apple-itunes-app" content="app-id=6840171467">
 <link rel="icon" type="image/png" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="author" content="Brian Kershner">
@@ -34,6 +35,26 @@
   "offers": [{ "@type": "Offer", "name": "Free download with in-app purchases", "price": "0", "priceCurrency": "USD" }]
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "What does Barometer do?", "acceptedAnswer": {"@type": "Answer", "text": "It shows the air pressure where you are, read from the pressure sensor in your iPhone, and says whether it is rising, steady or falling over the last three hours. It also shows your elevation, keeps a chart of the readings it stores, and lets you add notes to that chart."}},
+    {"@type": "Question", "name": "How does the altimeter work without signal?", "acceptedAnswer": {"@type": "Answer", "text": "It works out your elevation from the air pressure, so it needs no signal. Tap Use my location once for a better starting point, and tap Reset at the start of a climb to see how far you have gone up or down since. The weather moves pressure too, so reset just before you set off."}},
+    {"@type": "Question", "name": "Does it need the internet or a weather service?", "acceptedAnswer": {"@type": "Answer", "text": "No. The reading comes from your iPhone's own sensor, so it works in airplane mode and out of signal. Nothing comes from a weather service."}},
+    {"@type": "Question", "name": "What is free?", "acceptedAnswer": {"@type": "Answer", "text": "The live barometer, the altimeter, every unit (hPa, mbar, inHg, mmHg, kPa and psi), sea level pressure from your location, the 3 hour and 24 hour charts, and one note. These stay free with no time limit."}},
+    {"@type": "Question", "name": "What does Pro add?", "acceptedAnswer": {"@type": "Answer", "text": "The 7 and 30 day charts, the pressure change alert, any number of notes on the chart, PDF and CSV export, sea level pressure from an elevation you type, and the Marine and Plain dial styles. Every reading is stored on both plans, so readings older than 24 hours show again once you have Pro."}},
+    {"@type": "Question", "name": "How much is Pro?", "acceptedAnswer": {"@type": "Answer", "text": "In the US: $2.99 a week with a 3 day free trial for new subscribers, $9.99 a year, or $19.99 once for lifetime. The weekly and yearly plans renew until you cancel. The App Store shows the price in your country before you pay."}},
+    {"@type": "Question", "name": "How does the free trial work?", "acceptedAnswer": {"@type": "Answer", "text": "The 3 day free trial comes with the weekly plan, for new subscribers. If notifications are on, the app reminds you the day before it ends. To avoid being charged, cancel at least a day before it ends in your iPhone's Settings, your name, Subscriptions."}},
+    {"@type": "Question", "name": "How often does it store a reading?", "acceptedAnswer": {"@type": "Answer", "text": "Every five minutes while the app is open. While it is closed, iOS lets it check in the background from time to time, often a few times a day, and each check stores one reading. iOS decides when, so the chart has gaps and shows them as gaps. Swiping the app away, Low Power Mode, or turning off Background App Refresh stops the background checks."}},
+    {"@type": "Question", "name": "Is my data private?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. There is no account and no server, and the app makes no network calls of its own. Readings, notes and your elevation stay on your iPhone. Location is used only on the Altimeter tab when you tap Use my location, only while the app is open, and it never leaves the phone. A PDF or CSV leaves the phone only when you share it."}},
+    {"@type": "Question", "name": "Will it tell me what the weather is going to do?", "acceptedAnswer": {"@type": "Answer", "text": "No. Barometer shows what the sensor reads and how it has changed. It is not a weather service. The change alert tells you the pressure has already risen or fallen by the amount you chose within three hours."}},
+    {"@type": "Question", "name": "Can it tell me when a headache is coming?", "acceptedAnswer": {"@type": "Answer", "text": "No, and it makes no health claims. You can add a note such as Headache or Joint pain, and it sits on the chart with the pressure at that moment, so you can look back at the two side by side. The PDF chart can be printed or shared, for a doctor or for your own records."}},
+    {"@type": "Question", "name": "What does it not do?", "acceptedAnswer": {"@type": "Answer", "text": "It is made for iPhone and needs one with a pressure sensor; it shows a plain screen if there is none. It does not sync between devices or keep a copy on a server. It cannot store a reading every five minutes while it is closed, and the change alert can come late when iOS has not let it check."}}
+  ]
+}
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -55,6 +76,12 @@
 
 <div class="label">Who it is for</div>
 <p>People who feel the weather change in their head, sinuses or joints and want to see the pressure next to how they feel. Anglers and hunters who watch the barometer. Hikers who want their elevation with no signal. Anyone who likes a good instrument on the wall.</p>
+<ul class="uses">
+  <li><a href="pressure-log.html">A pressure log for people who feel the weather</a></li>
+  <li><a href="barometer-for-fishing.html">A barometer for fishing and hunting</a></li>
+  <li><a href="altimeter-for-hiking.html">An altimeter for hiking without signal</a></li>
+  <li><a href="barometer-for-home-and-boat.html">A barometer dial for home, cabin or boat</a></li>
+</ul>
 
 <div class="label">What it does</div>
 <div class="rows">
@@ -71,7 +98,21 @@
 <p>While the app is open it stores a reading every five minutes. When it is closed, iOS lets it check in the background from time to time, often a few times a day, and each check stores one reading. iOS decides when, so there are gaps, and the chart shows them as gaps. Swiping the app away, Low Power Mode, or turning off Background App Refresh stops the background checks.</p>
 
 <div class="label">Private</div>
-<p>No account and no server. Readings and notes stay on your iPhone and the app works in airplane mode. Location is used only on the Altimeter tab, only when you tap Use my location, and never leaves the phone. Barometer shows what the sensor reads; it is not a weather service. See the <a href="privacy.html">privacy policy</a> and <a href="support.html">questions and answers</a>.</p>
+<p>No account and no server. Readings and notes stay on your iPhone and the app works in airplane mode. Location is used only on the Altimeter tab, only when you tap Use my location, and never leaves the phone. Barometer shows what the sensor reads; it is not a weather service. See the <a href="privacy.html">privacy policy</a> and the <a href="support.html">support page</a>.</p>
+
+<h2 id="questions">Questions and answers</h2>
+<details><summary>What does Barometer do?</summary><p>It shows the air pressure where you are, read from the pressure sensor in your iPhone, and says whether it is rising, steady or falling over the last three hours. It also shows your elevation, keeps a chart of the readings it stores, and lets you add notes to that chart.</p></details>
+<details><summary>How does the altimeter work without signal?</summary><p>It works out your elevation from the air pressure, so it needs no signal. Tap Use my location once for a better starting point, and tap Reset at the start of a climb to see how far you have gone up or down since. The weather moves pressure too, so reset just before you set off.</p></details>
+<details><summary>Does it need the internet or a weather service?</summary><p>No. The reading comes from your iPhone's own sensor, so it works in airplane mode and out of signal. Nothing comes from a weather service.</p></details>
+<details><summary>What is free?</summary><p>The live barometer, the altimeter, every unit (hPa, mbar, inHg, mmHg, kPa and psi), sea level pressure from your location, the 3 hour and 24 hour charts, and one note. These stay free with no time limit.</p></details>
+<details><summary>What does Pro add?</summary><p>The 7 and 30 day charts, the pressure change alert, any number of notes on the chart, PDF and CSV export, sea level pressure from an elevation you type, and the Marine and Plain dial styles. Every reading is stored on both plans, so readings older than 24 hours show again once you have Pro.</p></details>
+<details><summary>How much is Pro?</summary><p>In the US: $2.99 a week with a 3 day free trial for new subscribers, $9.99 a year, or $19.99 once for lifetime. The weekly and yearly plans renew until you cancel. The App Store shows the price in your country before you pay.</p></details>
+<details><summary>How does the free trial work?</summary><p>The 3 day free trial comes with the weekly plan, for new subscribers. If notifications are on, the app reminds you the day before it ends. To avoid being charged, cancel at least a day before it ends in your iPhone's Settings, your name, Subscriptions.</p></details>
+<details><summary>How often does it store a reading?</summary><p>Every five minutes while the app is open. While it is closed, iOS lets it check in the background from time to time, often a few times a day, and each check stores one reading. iOS decides when, so the chart has gaps and shows them as gaps. Swiping the app away, Low Power Mode, or turning off Background App Refresh stops the background checks.</p></details>
+<details><summary>Is my data private?</summary><p>Yes. There is no account and no server, and the app makes no network calls of its own. Readings, notes and your elevation stay on your iPhone. Location is used only on the Altimeter tab when you tap Use my location, only while the app is open, and it never leaves the phone. A PDF or CSV leaves the phone only when you share it.</p></details>
+<details><summary>Will it tell me what the weather is going to do?</summary><p>No. Barometer shows what the sensor reads and how it has changed. It is not a weather service. The change alert tells you the pressure has already risen or fallen by the amount you chose within three hours.</p></details>
+<details><summary>Can it tell me when a headache is coming?</summary><p>No, and it makes no health claims. You can add a note such as Headache or Joint pain, and it sits on the chart with the pressure at that moment, so you can look back at the two side by side. The PDF chart can be printed or shared, for a doctor or for your own records.</p></details>
+<details><summary>What does it not do?</summary><p>It is made for iPhone and needs one with a pressure sensor; it shows a plain screen if there is none. It does not sync between devices or keep a copy on a server. It cannot store a reading every five minutes while it is closed, and the change alert can come late when iOS has not let it check.</p></details>
 
 <footer><a href="./">Barometer</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><br>Made in NYC by Brian Kershner.</footer>
 </div>
