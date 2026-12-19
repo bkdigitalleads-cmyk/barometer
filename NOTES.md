@@ -2,6 +2,13 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why, and how it was checked.
 
+- 2026-12-19: website only (branch claude/web-faq from main, PR, not merged). No app code, no version or build number change, nothing on a path in .eas/workflows/deploy.yml, so no build. Facts from store/metadata.md and src/gates.ts.
+  - Home page (docs/index.html): a Questions and answers section with 12 questions (what it does, the altimeter without signal, internet, what is free, what Pro adds, what Pro costs in the US, the free trial, how often it stores a reading, privacy, whether it tells you what the weather will do, headaches, what it does not do), and FAQPage data built from the visible text. The "Who it is for" paragraph now links to the four new pages.
+  - Four use pages, each with its own title, description, canonical link, Open Graph tags, the App Store link, screenshots, a "What it does not do" part, and links to the other three and to the home page questions: pressure-log.html (people who feel the weather; Headache and Joint pain only as note labels), barometer-for-fishing.html, altimeter-for-hiking.html, barometer-for-home-and-boat.html.
+  - Prices as the store has them: $2.99 a week with a 3 day free trial for new subscribers, $9.99 a year, $19.99 once for lifetime, and the trial reminder the day before it ends. Support page: "What is free and what is Pro?" now says free has no time limit and that readings older than 24 hours show again with Pro; new "How much is Pro?" and "How does the free trial work?"; "How do I cancel?" says the free features keep working. Its FAQPage data had 3 short items that did not match the visible text; it now has all 16, word for word.
+  - Smart App Banner (apple-itunes-app, app-id=6840171467) on all seven pages. sitemap.xml lists all seven with full addresses. style.css: a small list style for the links between pages.
+  - Checked: a script (kept out of the repo, since only site files could change) loads every page in Chromium and checks that each FAQPage equals the visible questions and answers in order and word for word, that every JSON-LD block parses, one banner with the right id and one canonical per page, unique titles and descriptions, the links between the use pages, every local link, anchor and image, the sitemap against the pages, the prices against store/metadata.md, and no em or en dashes, exclamation marks, banned copy words, forecast, predict, migraine or medical words. It failed on purpose when one answer in the data was changed. `npm test` 62 passing (it caught "Apple Watch" in one answer as a brand name; reworded). `npx tsc --noEmit` clean. Looked at the home questions and a use page at phone width.
+
 - 2026-11-30: store text only, Brian's decisions on the build 2 notes (same branch claude/barometer-build-2 and PR, not merged; no app code, nothing under the EAS path filters). The merge waits for Brian's overnight background reading check on build 1, so build 2 does not replace build 1 on his phone tonight.
   - The Vietnamese subtitle is now "For Hiking, Skiing & Climbing" (29 characters), as changed in App Store Connect; its name and keywords are unchanged. store/metadata.md and the listing test match.
   - Kept, by Brian's decision: the error text under the plain words on the two failure screens, and the 7 day chart as it is.
@@ -66,6 +73,13 @@ Newest first. One entry per commit: date, version/build, what changed and why, a
 12. Low Power Mode on for a few hours: no background readings; the alert screen says Background App Refresh is restricted.
 
 ## Noticed, not changed
+
+- Website, Dec 19: the home page meta description is 242 characters; search results show about 160. Not changed (not part of the FAQ task).
+- Website, Dec 19: the support page says every iPhone since iPhone 6 has a pressure sensor. The first iPhone SE (2016) has none. Probably moot, since it cannot run the iOS version the app needs, but "every iPhone that can run Barometer" would be safer.
+- Website, Dec 19: the app is not in the store yet, so the App Store links and the Smart App Banner show nothing until release.
+- Website, Dec 19: the home page SoftwareApplication data lists only the free download, not the three Pro prices.
+- Website, Dec 19: the site check script is not in `npm test`, because tests/ was outside this task. Adding it there would keep the FAQ data and the visible text from drifting apart.
+- Website, Dec 19: "migraine" stays off the site (it is only in the keyword fields); the headache page uses the note labels Headache and Joint pain and says the app makes no health claims.
 
 - Build 2: the Vietnamese subtitle "Hiking, Ski & Mountain Height" could read as if the app tells how tall a mountain is. Fixed Nov 30: Brian changed it in App Store Connect to "For Hiking, Skiing & Climbing". The Russian subtitle names Alert and Chart, which are Pro in their week and month form; fine as the paywall says what is free.
 - Build 2: the "Your readings did not open" screen and the render guard's crash screen still print the error message in small text under the plain words (screens, not alerts). Kept: Brian's decision, Nov 30; it helps support.
