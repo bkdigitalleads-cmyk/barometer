@@ -2,6 +2,12 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why, and how it was checked.
 
+- 2026-12-21: 1.0.1 build 3 (branch claude/lifetime-first, pull request, NOT merged; merging starts a build). One change: the upgrade screen lists Lifetime first and preselects it, then Yearly, then Weekly.
+  - src/offer.ts: planOrder returns Lifetime, Yearly, Weekly. preselect follows it, so Lifetime is selected when the store returns it, otherwise Yearly.
+  - Prices, trial wording, the subscription disclosure, Restore, Terms and Privacy are untouched. No price is in the code.
+  - Why: Barometer has 46 downloads and no sale (audit of Dec 21). The thing people search for is free forever here, so a subscription is a hard sell. A one-time price shown first is the safer test on a plain utility. The price itself is set in App Store Connect and is Brian's decision.
+  - Checked: npm test passes with the plan order tests updated. tsc not run here.
+  - Noticed, not changed: (1) any badge or tag tied to the weekly row was left as it is and should be looked at on TestFlight; (2) the store description and the website list the plans in the old order, which is not wrong but could lead with the one-time price when this ships; (3) the two age rating answers go on the new version.
 - 2026-12-19: website only (branch claude/web-faq from main, PR, not merged). No app code, no version or build number change, nothing on a path in .eas/workflows/deploy.yml, so no build. Facts from store/metadata.md and src/gates.ts.
   - Home page (docs/index.html): a Questions and answers section with 12 questions (what it does, the altimeter without signal, internet, what is free, what Pro adds, what Pro costs in the US, the free trial, how often it stores a reading, privacy, whether it tells you what the weather will do, headaches, what it does not do), and FAQPage data built from the visible text. The "Who it is for" paragraph now links to the four new pages.
   - Four use pages, each with its own title, description, canonical link, Open Graph tags, the App Store link, screenshots, a "What it does not do" part, and links to the other three and to the home page questions: pressure-log.html (people who feel the weather; Headache and Joint pain only as note labels), barometer-for-fishing.html, altimeter-for-hiking.html, barometer-for-home-and-boat.html.
