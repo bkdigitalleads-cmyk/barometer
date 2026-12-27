@@ -121,7 +121,7 @@ test('app.json: identity, iPhone only, plugins (background readings, push entitl
   assert.equal(app.slug, 'barometer');
   assert.equal(app.ios.bundleIdentifier, 'com.bwk.barometer');
   assert.equal(app.version, '1.0.1');
-  assert.equal(app.ios.buildNumber, '3', 'build 3: lifetime listed first on the upgrade screen');
+  assert.equal(app.ios.buildNumber, '4', 'build 4: build 3 plus the trial wait limit and the headline that follows the picked plan');
   assert.equal(app.ios.supportsTablet, false);
   assert.equal(app.owner, 'bkdeveloper123');
   assert.equal(app.ios.infoPlist.LSApplicationCategoryType, 'public.app-category.weather');

@@ -2,6 +2,11 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why, and how it was checked.
 
+- 2026-12-27: 1.0.1 build 4 (same branch claude/trial-wait-and-headline and pull request 5, NOT merged). Only app.json's build number changes, 3 to 4, and the check for it in tests/engine.test.mjs. The version stays 1.0.1: build 3 (Lifetime first) reached TestFlight on Dec 21 but was never sent to App Review, because the intro headline promised a trial while Lifetime was picked. Build 4 is build 3 plus the two fixes below.
+  - This build is to be made on Brian's Mac, not in Expo's cloud (the month's 15 free cloud builds are used up): `eas build --platform ios --local` with Xcode 26.6, from a fresh clone of this branch, then `eas submit`. Pumping 1.0.4 (6) was the first app built that way, on Dec 27. This is the first one with a local Swift module (modules/baro-background).
+  - When this pull request is merged after a local build, the merge commit message must carry `[eas skip]`, or the EAS workflow builds number 4 a second time and the upload fails.
+  - Checked: npx tsc --noEmit clean; npm test 63 pass.
+
 - 2026-12-27: two fixes for the next build (branch claude/trial-wait-and-headline, pull request, NOT merged; no version or build number change here; merging starts a build). Why: on Dec 27 the app was run in the iOS simulator on Brian's Mac (a scratch copy built with Xcode 27).
   - The intro could hang on a spinner. After the notifications page the app waits for the App Store to say whether this person can have the free trial, and that wait had no time limit. In the simulator it stuck 1 time in 2, with a spinner and no button, until the app was closed and reopened. The upgrade screen asked the same question the same way. Now both wait at most 5 seconds (`withTrialWait` in src/trial.ts) and then carry on as the app does when no free trial is on offer, so nothing is promised that was not confirmed. src/screens/Intro.tsx and src/screens/Paywall.tsx use it.
   - The upgrade screen in the intro said "Barometer Pro. 3 days free first." while Lifetime, which has no trial, was the picked plan (since 1.0.1 build 3 put Lifetime first). The headline now follows the picked plan: src/screens/Paywall.tsx, one line. Plan order and prices are untouched.
