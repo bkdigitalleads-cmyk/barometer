@@ -2,6 +2,14 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why, and how it was checked.
 
+- 2026-12-27: two fixes for the next build (branch claude/trial-wait-and-headline, pull request, NOT merged; no version or build number change here; merging starts a build). Why: on Dec 27 the app was run in the iOS simulator on Brian's Mac (a scratch copy built with Xcode 27).
+  - The intro could hang on a spinner. After the notifications page the app waits for the App Store to say whether this person can have the free trial, and that wait had no time limit. In the simulator it stuck 1 time in 2, with a spinner and no button, until the app was closed and reopened. The upgrade screen asked the same question the same way. Now both wait at most 5 seconds (`withTrialWait` in src/trial.ts) and then carry on as the app does when no free trial is on offer, so nothing is promised that was not confirmed. src/screens/Intro.tsx and src/screens/Paywall.tsx use it.
+  - The upgrade screen in the intro said "Barometer Pro. 3 days free first." while Lifetime, which has no trial, was the picked plan (since 1.0.1 build 3 put Lifetime first). The headline now follows the picked plan: src/screens/Paywall.tsx, one line. Plan order and prices are untouched.
+  - tests/engine.test.mjs: a check for both. Also, the "review safety" check had been failing on main since the search engine's site check file was added to docs/ (it holds the brand name as a token, not as page text); the check now skips that one file. With that, every check passes again.
+  - The two fixes were worked out and tested in the simulator session, saved as a patch, and applied here unchanged. Tested there on a simulated iPhone 17 with the App Store made to never answer: the intro carries on, the upgrade screen shows the plans with no trial promised; and with the trial confirmed, the headline follows the picked plan.
+  - Noticed, not changed: with a typed elevation, "Set elevation" needs two taps while the keyboard is up (the first only closes the keyboard). The intro shows the dial in inHg but its example alert in hPa. The same wait without a limit is in the other apps built from this engine.
+  - Checked: npx tsc --noEmit clean; npm test 63 pass, 0 fail (61 of 62 before, the one failure being the site check file).
+
 - 2026-12-21: 1.0.1 build 3 (branch claude/lifetime-first, pull request, NOT merged; merging starts a build). One change: the upgrade screen lists Lifetime first and preselects it, then Yearly, then Weekly.
   - src/offer.ts: planOrder returns Lifetime, Yearly, Weekly. preselect follows it, so Lifetime is selected when the store returns it, otherwise Yearly.
   - Prices, trial wording, the subscription disclosure, Restore, Terms and Privacy are untouched. No price is in the code.

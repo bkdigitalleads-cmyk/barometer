@@ -194,6 +194,8 @@ test('copy voice: no banned words, exclamation marks or em dashes in anything a 
 
 test('review safety: never storm warning, forecast or predict; nothing medical; no brand names', () => {
   for (const f of visibleSources()) {
+    // The search engine's site check file is a token it reads, not words on a page.
+    if (/\/docs\/google[0-9a-f]+\.html$/.test(f)) continue;
     const s = readFileSync(f, 'utf8');
     const strings = f.endsWith('.md') || f.endsWith('.html') ? [s.replace(RULES, '')] : s.match(/'[^'\n]*'|"[^"\n]*"|`[^`]*`|>[^<>{}\n]+</g) ?? [];
     for (const t of strings) {
@@ -202,6 +204,19 @@ test('review safety: never storm warning, forecast or predict; nothing medical; 
       assert.doesNotMatch(t, /Apple Watch|Garmin|Weather Channel|AccuWeather|Google|iCloud/i, `${f}: ${t.slice(0, 80)}`);
     }
   }
+});
+
+test('trial wait: the App Store answer has a time limit, and the headline follows the picked plan', () => {
+  const trial = read('src/trial.ts');
+  assert.match(trial, /const TRIAL_WAIT_MS = 5000;/);
+  assert.match(trial, /export function withTrialWait<T>\(answer: Promise<T>, none: T\): Promise<T> \{\s*return Promise\.race\(/);
+  // Both screens that ask go through it, and running out of time means no free trial is promised.
+  assert.match(read('src/screens/Intro.tsx'), /return withTrialWait\(offerPromise, null\);/);
+  const paywall = read('src/screens/Paywall.tsx');
+  assert.match(paywall, /setTrialEligible\(await withTrialWait\(getTrialEligibleIds\([^;]*\), new Set<string>\(\)\)\);/);
+  // 1.0.1 picks Lifetime, which has no trial: the headline must not say "free first" over it.
+  assert.match(paywall, /const shownTrial = onboarding \? trialLabel\(selected, trialEligible\) : null;/);
+  assert.doesNotMatch(paywall, /const shownTrial = onboarding \? weeklyTrial : null;/);
 });
 
 test('health words appear in the app only as the note labels a person picks', () => {
