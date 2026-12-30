@@ -36,10 +36,10 @@ function visibleSources() {
 
 // ---------- engine ----------
 
-test('trial and plans (engine copy): three rows, lifetime first and preselected, disclosure has every price', () => {
+test('trial and plans (engine copy): three rows, weekly first and preselected, disclosure has every price', () => {
   assert.equal(O.trialLabelFrom({ price: 0, periodNumberOfUnits: 3, periodUnit: 'DAY' }, true), '3 days free');
-  assert.deepEqual(O.planOrder(true), ['LIFETIME', 'ANNUAL', 'WEEKLY']);
-  assert.equal(O.preselect(['LIFETIME', 'ANNUAL', 'WEEKLY'], false), 'LIFETIME');
+  assert.deepEqual(O.planOrder(true), ['WEEKLY', 'ANNUAL', 'LIFETIME']);
+  assert.equal(O.preselect(['LIFETIME', 'ANNUAL', 'WEEKLY'], false), 'WEEKLY');
   const d = O.disclosureText({ weekly: '$3.99', yearly: '$19.99', lifetime: '$29.99', trial: '3 days free' });
   assert.match(d, /Weekly \$3\.99\/week .*3 days free/);
   assert.match(d, /Lifetime \$29\.99 is a one-time purchase/);
@@ -121,7 +121,7 @@ test('app.json: identity, iPhone only, plugins (background readings, push entitl
   assert.equal(app.slug, 'barometer');
   assert.equal(app.ios.bundleIdentifier, 'com.bwk.barometer');
   assert.equal(app.version, '1.0.1');
-  assert.equal(app.ios.buildNumber, '3', 'build 3: lifetime listed first on the upgrade screen');
+  assert.equal(app.ios.buildNumber, '5', 'build 5: weekly first again, with the trial wait limit and the headline that follows the picked plan');
   assert.equal(app.ios.supportsTablet, false);
   assert.equal(app.owner, 'bkdeveloper123');
   assert.equal(app.ios.infoPlist.LSApplicationCategoryType, 'public.app-category.weather');
@@ -194,6 +194,8 @@ test('copy voice: no banned words, exclamation marks or em dashes in anything a 
 
 test('review safety: never storm warning, forecast or predict; nothing medical; no brand names', () => {
   for (const f of visibleSources()) {
+    // The search engine's site check file is a token it reads, not words on a page.
+    if (/\/docs\/google[0-9a-f]+\.html$/.test(f)) continue;
     const s = readFileSync(f, 'utf8');
     const strings = f.endsWith('.md') || f.endsWith('.html') ? [s.replace(RULES, '')] : s.match(/'[^'\n]*'|"[^"\n]*"|`[^`]*`|>[^<>{}\n]+</g) ?? [];
     for (const t of strings) {
@@ -202,6 +204,19 @@ test('review safety: never storm warning, forecast or predict; nothing medical; 
       assert.doesNotMatch(t, /Apple Watch|Garmin|Weather Channel|AccuWeather|Google|iCloud/i, `${f}: ${t.slice(0, 80)}`);
     }
   }
+});
+
+test('trial wait: the App Store answer has a time limit, and the headline follows the picked plan', () => {
+  const trial = read('src/trial.ts');
+  assert.match(trial, /const TRIAL_WAIT_MS = 5000;/);
+  assert.match(trial, /export function withTrialWait<T>\(answer: Promise<T>, none: T\): Promise<T> \{\s*return Promise\.race\(/);
+  // Both screens that ask go through it, and running out of time means no free trial is promised.
+  assert.match(read('src/screens/Intro.tsx'), /return withTrialWait\(offerPromise, null\);/);
+  const paywall = read('src/screens/Paywall.tsx');
+  assert.match(paywall, /setTrialEligible\(await withTrialWait\(getTrialEligibleIds\([^;]*\), new Set<string>\(\)\)\);/);
+  // The headline must not say "free first" over a picked plan that has no trial.
+  assert.match(paywall, /const shownTrial = onboarding \? trialLabel\(selected, trialEligible\) : null;/);
+  assert.doesNotMatch(paywall, /const shownTrial = onboarding \? weeklyTrial : null;/);
 });
 
 test('health words appear in the app only as the note labels a person picks', () => {

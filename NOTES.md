@@ -2,6 +2,26 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why, and how it was checked.
 
+- 2026-12-29: version 1.0.1 build 5 (branch claude/weekly-first-trial-wait-baro, pull request, NOT merged). The upgrade screen goes back to the order the store version has: Weekly first and preselected, then Yearly, then Lifetime. The time limit on the App Store wait and the headline that follows the picked plan stay.
+  - Why: Brian's decision of Dec 29. The store version (1.0.0, Weekly first) got its first two payers in the week of Dec 21, a yearly and a weekly, so the order is not changed now. Lifetime first (builds 3 and 4, both on TestFlight, neither released) stays on file: main and branch claude/trial-wait-and-headline. Look again in mid January.
+  - What changed against build 4: src/offer.ts `planOrder` returns Weekly, Yearly, Lifetime again and its comment says so; the comment in src/screens/Paywall.tsx; tests/engine.test.mjs (order, preselected plan, build number); app.json ios.buildNumber 5. Nothing else. src/purchases.ts untouched.
+  - Careful when merging: main holds Lifetime first (pull request 4). This branch is built on top of it and turns it back, so merging this pull request makes main Weekly first again. That is intended.
+  - Store: the word "baro" goes into the English keyword field in App Store Connect with this version (in place of "atmospheric"). Not in this repo.
+  - This build is to be made on Brian's Mac. The merge commit message must carry `[eas skip]`.
+  - Checked: npx tsc --noEmit and npm test pass.
+- 2026-12-27: 1.0.1 build 4 (same branch claude/trial-wait-and-headline and pull request 5, NOT merged). Only app.json's build number changes, 3 to 4, and the check for it in tests/engine.test.mjs. The version stays 1.0.1: build 3 (Lifetime first) reached TestFlight on Dec 21 but was never sent to App Review, because the intro headline promised a trial while Lifetime was picked. Build 4 is build 3 plus the two fixes below.
+  - This build is to be made on Brian's Mac, not in Expo's cloud (the month's 15 free cloud builds are used up): `eas build --platform ios --local` with Xcode 26.6, from a fresh clone of this branch, then `eas submit`. Pumping 1.0.4 (6) was the first app built that way, on Dec 27. This is the first one with a local Swift module (modules/baro-background).
+  - When this pull request is merged after a local build, the merge commit message must carry `[eas skip]`, or the EAS workflow builds number 4 a second time and the upload fails.
+  - Checked: npx tsc --noEmit clean; npm test 63 pass.
+
+- 2026-12-27: two fixes for the next build (branch claude/trial-wait-and-headline, pull request, NOT merged; no version or build number change here; merging starts a build). Why: on Dec 27 the app was run in the iOS simulator on Brian's Mac (a scratch copy built with Xcode 27).
+  - The intro could hang on a spinner. After the notifications page the app waits for the App Store to say whether this person can have the free trial, and that wait had no time limit. In the simulator it stuck 1 time in 2, with a spinner and no button, until the app was closed and reopened. The upgrade screen asked the same question the same way. Now both wait at most 5 seconds (`withTrialWait` in src/trial.ts) and then carry on as the app does when no free trial is on offer, so nothing is promised that was not confirmed. src/screens/Intro.tsx and src/screens/Paywall.tsx use it.
+  - The upgrade screen in the intro said "Barometer Pro. 3 days free first." while Lifetime, which has no trial, was the picked plan (since 1.0.1 build 3 put Lifetime first). The headline now follows the picked plan: src/screens/Paywall.tsx, one line. Plan order and prices are untouched.
+  - tests/engine.test.mjs: a check for both. Also, the "review safety" check had been failing on main since the search engine's site check file was added to docs/ (it holds the brand name as a token, not as page text); the check now skips that one file. With that, every check passes again.
+  - The two fixes were worked out and tested in the simulator session, saved as a patch, and applied here unchanged. Tested there on a simulated iPhone 17 with the App Store made to never answer: the intro carries on, the upgrade screen shows the plans with no trial promised; and with the trial confirmed, the headline follows the picked plan.
+  - Noticed, not changed: with a typed elevation, "Set elevation" needs two taps while the keyboard is up (the first only closes the keyboard). The intro shows the dial in inHg but its example alert in hPa. The same wait without a limit is in the other apps built from this engine.
+  - Checked: npx tsc --noEmit clean; npm test 63 pass, 0 fail (61 of 62 before, the one failure being the site check file).
+
 - 2026-12-21: 1.0.1 build 3 (branch claude/lifetime-first, pull request, NOT merged; merging starts a build). One change: the upgrade screen lists Lifetime first and preselects it, then Yearly, then Weekly.
   - src/offer.ts: planOrder returns Lifetime, Yearly, Weekly. preselect follows it, so Lifetime is selected when the store returns it, otherwise Yearly.
   - Prices, trial wording, the subscription disclosure, Restore, Terms and Privacy are untouched. No price is in the code.

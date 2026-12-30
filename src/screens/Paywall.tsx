@@ -6,7 +6,7 @@ import { useTheme, radius, space, tabular, type, Theme } from '../theme';
 import { useApp } from '../state';
 import type { PaywallReason } from '../gates';
 import { getOffering, purchasePackage, restorePurchases, isBillingAvailable } from '../purchases';
-import { getTrialEligibleIds, trialLabel } from '../trial';
+import { getTrialEligibleIds, trialLabel, withTrialWait } from '../trial';
 import { cancelTrialReminder, scheduleTrialReminderIfTrial } from '../reminder';
 import { disclosureText, planOrder, planTitle, planTypeOf, preselect, PlanType } from '../offer';
 import { TERMS_URL } from '../links';
@@ -39,7 +39,7 @@ const REASON: Record<PaywallReason, { title: string; line: string }> = {
  *  - in-app (a locked chart range, turning on the alert, a second note,
  *    export, a typed elevation, a dial style, or Settings): no trial
  *    advertised in the headline.
- * Lifetime is listed first and preselected on both. Prices and trial lengths
+ * Weekly is listed first and preselected on both. Prices and trial lengths
  * always come from StoreKit. Restore on both.
  */
 export default function PaywallModal({ privacyUrl, onboarding = false, hero }: { privacyUrl: string; onboarding?: boolean; hero?: React.ReactNode }) {
@@ -71,7 +71,7 @@ export default function PaywallModal({ privacyUrl, onboarding = false, hero }: {
     (async () => {
       const off = await getOffering();
       setOffering(off);
-      setTrialEligible(await getTrialEligibleIds(off?.availablePackages ?? []));
+      setTrialEligible(await withTrialWait(getTrialEligibleIds(off?.availablePackages ?? []), new Set<string>()));
       const pkgs = (off?.availablePackages ?? []).filter((p) => planTypeOf(p.packageType) != null);
       const pick = preselect(pkgs.map((p) => p.packageType), onboarding);
       setSelected(pkgs.find((p) => p.packageType === pick) ?? null);
@@ -128,7 +128,8 @@ export default function PaywallModal({ privacyUrl, onboarding = false, hero }: {
   const yearlyPkg = packages.find((p) => p.packageType === 'ANNUAL');
   const lifetimePkg = packages.find((p) => p.packageType === 'LIFETIME');
   const weeklyTrial = trialLabel(weeklyPkg, trialEligible);
-  const shownTrial = onboarding ? weeklyTrial : null;
+  // The headline follows the picked plan: no "free first" over a plan without a trial.
+  const shownTrial = onboarding ? trialLabel(selected, trialEligible) : null;
 
   const money = (n: number, cur?: string) => n.toLocaleString(undefined, { style: 'currency', currency: cur ?? 'USD' });
   const yearlyPerWeek = yearlyPkg?.product.price ? `${money(yearlyPkg.product.price / 52, yearlyPkg.product.currencyCode)} a week` : null;
