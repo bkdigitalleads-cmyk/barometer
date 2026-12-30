@@ -2,6 +2,13 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why, and how it was checked.
 
+- 2026-12-29: version 1.0.1 build 5 (branch claude/weekly-first-trial-wait-baro, pull request, NOT merged). The upgrade screen goes back to the order the store version has: Weekly first and preselected, then Yearly, then Lifetime. The time limit on the App Store wait and the headline that follows the picked plan stay.
+  - Why: Brian's decision of Dec 29. The store version (1.0.0, Weekly first) got its first two payers in the week of Dec 21, a yearly and a weekly, so the order is not changed now. Lifetime first (builds 3 and 4, both on TestFlight, neither released) stays on file: main and branch claude/trial-wait-and-headline. Look again in mid January.
+  - What changed against build 4: src/offer.ts `planOrder` returns Weekly, Yearly, Lifetime again and its comment says so; the comment in src/screens/Paywall.tsx; tests/engine.test.mjs (order, preselected plan, build number); app.json ios.buildNumber 5. Nothing else. src/purchases.ts untouched.
+  - Careful when merging: main holds Lifetime first (pull request 4). This branch is built on top of it and turns it back, so merging this pull request makes main Weekly first again. That is intended.
+  - Store: the word "baro" goes into the English keyword field in App Store Connect with this version (in place of "atmospheric"). Not in this repo.
+  - This build is to be made on Brian's Mac. The merge commit message must carry `[eas skip]`.
+  - Checked: npx tsc --noEmit and npm test pass.
 - 2026-12-27: 1.0.1 build 4 (same branch claude/trial-wait-and-headline and pull request 5, NOT merged). Only app.json's build number changes, 3 to 4, and the check for it in tests/engine.test.mjs. The version stays 1.0.1: build 3 (Lifetime first) reached TestFlight on Dec 21 but was never sent to App Review, because the intro headline promised a trial while Lifetime was picked. Build 4 is build 3 plus the two fixes below.
   - This build is to be made on Brian's Mac, not in Expo's cloud (the month's 15 free cloud builds are used up): `eas build --platform ios --local` with Xcode 26.6, from a fresh clone of this branch, then `eas submit`. Pumping 1.0.4 (6) was the first app built that way, on Dec 27. This is the first one with a local Swift module (modules/baro-background).
   - When this pull request is merged after a local build, the merge commit message must carry `[eas skip]`, or the EAS workflow builds number 4 a second time and the upload fails.

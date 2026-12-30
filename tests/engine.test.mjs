@@ -36,10 +36,10 @@ function visibleSources() {
 
 // ---------- engine ----------
 
-test('trial and plans (engine copy): three rows, lifetime first and preselected, disclosure has every price', () => {
+test('trial and plans (engine copy): three rows, weekly first and preselected, disclosure has every price', () => {
   assert.equal(O.trialLabelFrom({ price: 0, periodNumberOfUnits: 3, periodUnit: 'DAY' }, true), '3 days free');
-  assert.deepEqual(O.planOrder(true), ['LIFETIME', 'ANNUAL', 'WEEKLY']);
-  assert.equal(O.preselect(['LIFETIME', 'ANNUAL', 'WEEKLY'], false), 'LIFETIME');
+  assert.deepEqual(O.planOrder(true), ['WEEKLY', 'ANNUAL', 'LIFETIME']);
+  assert.equal(O.preselect(['LIFETIME', 'ANNUAL', 'WEEKLY'], false), 'WEEKLY');
   const d = O.disclosureText({ weekly: '$3.99', yearly: '$19.99', lifetime: '$29.99', trial: '3 days free' });
   assert.match(d, /Weekly \$3\.99\/week .*3 days free/);
   assert.match(d, /Lifetime \$29\.99 is a one-time purchase/);
@@ -121,7 +121,7 @@ test('app.json: identity, iPhone only, plugins (background readings, push entitl
   assert.equal(app.slug, 'barometer');
   assert.equal(app.ios.bundleIdentifier, 'com.bwk.barometer');
   assert.equal(app.version, '1.0.1');
-  assert.equal(app.ios.buildNumber, '4', 'build 4: build 3 plus the trial wait limit and the headline that follows the picked plan');
+  assert.equal(app.ios.buildNumber, '5', 'build 5: weekly first again, with the trial wait limit and the headline that follows the picked plan');
   assert.equal(app.ios.supportsTablet, false);
   assert.equal(app.owner, 'bkdeveloper123');
   assert.equal(app.ios.infoPlist.LSApplicationCategoryType, 'public.app-category.weather');
@@ -214,7 +214,7 @@ test('trial wait: the App Store answer has a time limit, and the headline follow
   assert.match(read('src/screens/Intro.tsx'), /return withTrialWait\(offerPromise, null\);/);
   const paywall = read('src/screens/Paywall.tsx');
   assert.match(paywall, /setTrialEligible\(await withTrialWait\(getTrialEligibleIds\([^;]*\), new Set<string>\(\)\)\);/);
-  // 1.0.1 picks Lifetime, which has no trial: the headline must not say "free first" over it.
+  // The headline must not say "free first" over a picked plan that has no trial.
   assert.match(paywall, /const shownTrial = onboarding \? trialLabel\(selected, trialEligible\) : null;/);
   assert.doesNotMatch(paywall, /const shownTrial = onboarding \? weeklyTrial : null;/);
 });
